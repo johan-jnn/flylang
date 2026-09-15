@@ -82,7 +82,7 @@ impl Parsable for Instructions {
 }
 
 impl Analysable for Node<Instructions> {
-    fn analyse<'a>(
+    fn analyse(
         &self,
         analyser: &mut crate::flylang::analyser::LangAnalyser,
     ) -> crate::flylang::errors::LangResult<()> {
