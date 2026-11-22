@@ -12,6 +12,8 @@ pub mod module;
 pub mod parser;
 pub mod utils;
 
+mod ast;
+
 pub struct FlyLang();
 
 impl FlyLang {

@@ -19,13 +19,13 @@ pub mod functions;
 pub mod variables;
 
 #[derive(Debug, Clone)]
-pub enum Definables {
+pub enum Definable {
     Function(DefineFunction),
     Variable(DefineVariable),
     Class(DefineClass),
 }
 
-impl Parsable for Definables {
+impl Parsable for Definable {
     type ResultKind = Self;
     fn parse(
         parser: &mut crate::flylang::parser::Parser,
@@ -53,15 +53,15 @@ impl Parsable for Definables {
     }
 }
 
-impl Analysable for Node<Definables> {
+impl Analysable for Node<Definable> {
     fn analyse<'a>(
         &self,
         analyser: &mut crate::flylang::analyser::LangAnalyser,
     ) -> crate::flylang::errors::LangResult<()> {
         match self.kind() {
-            Definables::Class(c) => Node::new(c.clone(), self.location()).analyse(analyser),
-            Definables::Function(f) => Node::new(f.clone(), self.location()).analyse(analyser),
-            Definables::Variable(v) => Node::new(v.clone(), self.location()).analyse(analyser),
+            Definable::Class(c) => Node::new(c.clone(), self.location()).analyse(analyser),
+            Definable::Function(f) => Node::new(f.clone(), self.location()).analyse(analyser),
+            Definable::Variable(v) => Node::new(v.clone(), self.location()).analyse(analyser),
         }
     }
 }

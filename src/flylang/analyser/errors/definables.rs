@@ -1,11 +1,11 @@
 use crate::flylang::{
     errors::{ErrorType, RaisableErr},
-    parser::ast::{Node, definables::Definables},
+    parser::ast::{Node, definables::Definable},
 };
 
 pub struct AlreadyDefined {
-    pub defined_node: Node<Definables>,
-    pub defining_node: Node<Definables>,
+    pub defined_node: Node<Definable>,
+    pub defining_node: Node<Definable>,
 }
 impl RaisableErr for AlreadyDefined {
     fn _code(&self) -> i32 {

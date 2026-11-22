@@ -6,7 +6,7 @@ use crate::flylang::{
     parser::{
         ast::{
             Node,
-            definables::Definables,
+            definables::Definable,
             expressions::{Expressions, call::Call, literals::ParsedLiterals},
             instructions::Instructions,
         },
@@ -23,7 +23,7 @@ pub enum Modifier {
 
 #[derive(Clone, Debug)]
 pub struct ModifiedDefinable {
-    pub definable: Node<Definables>,
+    pub definable: Node<Definable>,
     pub modified_by: Vec<Node<Modifier>>,
 }
 

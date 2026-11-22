@@ -7,7 +7,7 @@ use crate::flylang::{
         ast::{
             Node,
             definables::{
-                Definables,
+                Definable,
                 functions::DefineFunction,
                 variables::{DefineVariable, VariableEmplacements},
             },
@@ -121,7 +121,7 @@ impl Parsable for DefineClass {
             for branch in branches {
                 if branch.len() == 1 {
                     match branch[0].kind() {
-                        Instructions::ValueOf(Expressions::Defined(Definables::Function(
+                        Instructions::ValueOf(Expressions::Defined(Definable::Function(
                             defined,
                         ))) => {
                             // constructor
@@ -157,7 +157,7 @@ impl Parsable for DefineClass {
 
                 for instruction in branch {
                     let mut modifiers = vec![];
-                    let defined_element: &Definables = match &instruction.kind() {
+                    let defined_element: &Definable = match &instruction.kind() {
                         Instructions::ValueOf(Expressions::Defined(def)) => def,
                         Instructions::ValueOf(Expressions::Modifed(modif)) => {
                             modifiers = modif.modified_by.clone();
@@ -169,7 +169,7 @@ impl Parsable for DefineClass {
                     };
 
                     match defined_element {
-                        Definables::Function(method) => {
+                        Definable::Function(method) => {
                             if method.name.is_none() {
                                 return lang_err!(UnableToParse(
                                     instruction.location().clone(),
@@ -187,7 +187,7 @@ impl Parsable for DefineClass {
                                 instruction.location(),
                             ));
                         }
-                        Definables::Variable(attribute) => {
+                        Definable::Variable(attribute) => {
                             if !matches!(attribute.emplacement.kind(), VariableEmplacements::Scope)
                             {
                                 return lang_err!(UnableToParse(
@@ -235,7 +235,7 @@ impl Analysable for Node<DefineClass> {
         analyser: &mut crate::flylang::analyser::LangAnalyser,
     ) -> crate::flylang::errors::LangResult<()> {
         analyser.defined.store(Storable::Raw(
-            self.clone_as(|k, l| (Definables::Class(k), l)),
+            self.clone_as(|k, l| (Definable::Class(k), l)),
         ));
         Ok(())
     }

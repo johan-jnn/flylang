@@ -6,7 +6,7 @@ use crate::flylang::{
     parser::{
         ast::{
             BoxedNode, Node,
-            definables::Definables,
+            definables::Definable,
             expressions::{
                 call::Call,
                 instanciate::ClassInstanciation,
@@ -39,7 +39,7 @@ pub mod ternary;
 #[derive(Debug, Clone)]
 pub enum Expressions {
     Literal(ParsedLiterals),
-    Defined(Definables),
+    Defined(Definable),
     Read(ReadProperty),
     ReturnOf(Call),
     Reverse(Reverse),
@@ -85,7 +85,7 @@ impl Parsable for Expressions {
                 modified.clone_as(|k, l| (Self::Modifed(k), l))
             }
             Tokens::VarDef(_) | Tokens::Keyword(Keywords::Fn | Keywords::Cs) => {
-                let defined = Definables::parse(parser, previous)?;
+                let defined = Definable::parse(parser, previous)?;
                 defined.clone_as(|k, l| (Self::Defined(k), l))
             }
             Tokens::Keyword(Keywords::If) => {

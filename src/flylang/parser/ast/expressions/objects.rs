@@ -3,7 +3,7 @@ use crate::flylang::{
         ast::{
             BoxedNodes, Node,
             definables::{
-                Definables,
+                Definable,
                 variables::{DefineVariable, VariableEmplacements},
             },
             expressions::{Expressions, literals::ParsedLiterals},
@@ -134,7 +134,7 @@ impl Parsable for PrimaryObject {
             };
 
             match expression {
-                Expressions::Defined(Definables::Variable(variable)) => {
+                Expressions::Defined(Definable::Variable(variable)) => {
                     if index == 0 {
                         result = Some(Self::Struct(Structure {
                             entries: vec![

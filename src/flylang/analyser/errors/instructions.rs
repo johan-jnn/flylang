@@ -1,6 +1,6 @@
 use crate::flylang::{
     errors::{ErrorType, RaisableErr},
-    parser::ast::{Node, definables::Definables, instructions::r#use::Package},
+    parser::ast::{Node, definables::Definable, instructions::r#use::Package},
 };
 
 pub struct PackageNotFound(pub Node<Package>);

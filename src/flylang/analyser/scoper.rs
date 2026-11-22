@@ -4,17 +4,17 @@ use std::{
 };
 
 use crate::flylang::parser::ast::{
-    Node, definables::Definables, expressions::modified::ModifiedDefinable,
+    Node, definables::Definable, expressions::modified::ModifiedDefinable,
 };
 
 #[derive(Clone, Debug)]
 pub enum Storable {
-    Raw(Node<Definables>),
+    Raw(Node<Definable>),
     Modifed(Node<ModifiedDefinable>),
 }
 
 impl Storable {
-    pub fn defined(&self) -> &Node<Definables> {
+    pub fn defined(&self) -> &Node<Definable> {
         match self {
             Self::Raw(defined) => defined,
             Self::Modifed(modified) => &modified.kind().definable,

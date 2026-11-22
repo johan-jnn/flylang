@@ -6,7 +6,7 @@ use crate::flylang::{
     parser::{
         ast::{
             BoxedNode, Node,
-            definables::Definables,
+            definables::Definable,
             expressions::{
                 Expressions,
                 literals::ParsedLiterals,
@@ -148,30 +148,30 @@ impl Analysable for Node<DefineVariable> {
                     .defined
                     .get_stored()
                     .find(|stored| match stored.defined().kind() {
-                        Definables::Variable(var) => {
+                        Definable::Variable(var) => {
                             if var.emplacement.location().code() == variable_name {
                                 var.readonly
                             } else {
                                 false
                             }
                         }
-                        Definables::Function(func) => func
+                        Definable::Function(func) => func
                             .name
                             .as_ref()
                             .is_some_and(|name| name.location().code() == variable_name),
-                        Definables::Class(class) => class.name.location().code() == variable_name,
+                        Definable::Class(class) => class.name.location().code() == variable_name,
                     });
 
             if let Some(defined) = already_defined {
                 return lang_err!(AlreadyDefined {
                     defined_node: defined.defined().clone(),
-                    defining_node: self.clone_as(|k, l| (Definables::Variable(k), l))
+                    defining_node: self.clone_as(|k, l| (Definable::Variable(k), l))
                 });
             }
         }
 
         analyser.defined.store(Storable::Raw(
-            self.clone_as(|k, l| (Definables::Variable(k), l)),
+            self.clone_as(|k, l| (Definable::Variable(k), l)),
         ));
         Ok(())
     }

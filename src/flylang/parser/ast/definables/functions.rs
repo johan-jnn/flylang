@@ -1,7 +1,7 @@
 use crate::flylang::{
     analyser::{analysable::Analysable, scoper::Storable}, errors::lang_err, lexer::tokens::{Keywords, Literals, ScopeTarget, Toggleable, Tokens}, module::slice::LangModuleSlice, parser::{
         ast::{
-            BoxedBranches, Branches, Node, definables::Definables, expressions::{
+            BoxedBranches, Branches, Node, definables::Definable, expressions::{
                 Expressions,
                 literals::{ParsedLiterals, Word},
             }, instructions::{
@@ -136,7 +136,7 @@ impl Analysable for Node<DefineFunction> {
         analyser: &mut crate::flylang::analyser::LangAnalyser,
     ) -> crate::flylang::errors::LangResult<()> {
         analyser.defined.store(Storable::Raw(
-            self.clone_as(|k, l| (Definables::Function(k), l)),
+            self.clone_as(|k, l| (Definable::Function(k), l)),
         ));
         Ok(())
     }
