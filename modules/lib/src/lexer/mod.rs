@@ -1,3 +1,3 @@
 pub mod lexer;
-mod mapper;
+pub mod chars_ranges;
 pub mod tokens;

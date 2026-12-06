@@ -40,6 +40,18 @@ pub enum LangToken {
     BlockClose,
 
     ScopeDeclaration,
+
+    Plus,
+    Minus,
+    Multiply,
+    Divide,
+    Power,
+
+    And,
+    Or,
+    Xor,
+
+    Digit,
 }
 
 pub struct ScriptToken<'a> {
