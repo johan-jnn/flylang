@@ -7,7 +7,11 @@ mod tests {
 
     const SCRIPT: &str = "
         fn add(a, b,
-            return a.to_int() + b
+            return a.to_int() + .b
+        )
+
+        cs Dog(
+
         )
 
         result: add(.25, 85)
@@ -26,9 +30,12 @@ mod tests {
 
         for token in tokens {
             println!(
-                "{:?} {:?} {:?}",
+                "{:?} from {}:{} to {}:{} {:?}",
                 token.token,
-                token.loc.slice,
+                token.loc.lines()[0] + 1,
+                token.loc.line_indexes()[0],
+                token.loc.lines()[1] + 1,
+                token.loc.line_indexes()[1],
                 token.loc.src()
             );
         }
