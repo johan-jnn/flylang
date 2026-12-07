@@ -220,10 +220,16 @@ impl<'script> LangLexer<'script> {
             "}" => Some(LangToken::ObjectClose),
             "(" => Some(LangToken::BlockOpen),
             ")" => Some(LangToken::BlockClose),
+            "," => Some(LangToken::ArgSeparator),
             "." => {
-                if is_in_range(&self.look_ahead(1).chars().next().unwrap_or('\0'), DIGITS)
-                    && last_token.is_some_and(|t| t.is_operation() || matches!(t, LangToken::Eoi))
-                {
+                let is_float_token = last_token.is_none_or(|t| {
+                    !matches!(
+                        t,
+                        LangToken::Word | LangToken::BlockClose | LangToken::ObjectClose
+                    )
+                });
+
+                if is_float_token {
                     self.map_for_digit()
                 } else {
                     Some(LangToken::PropAccess)

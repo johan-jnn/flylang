@@ -56,6 +56,7 @@ pub enum LangToken {
     Float,
 
     PropAccess,
+    ArgSeparator,
 
     // "End-Of-Instruction"
     Eoi,

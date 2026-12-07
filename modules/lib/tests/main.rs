@@ -6,10 +6,11 @@ mod tests {
     use super::*;
 
     const SCRIPT: &str = "
-        hello.bonjour
-        0.25
+        fn add(a, b,
+            return a.to_int() + b
+        )
 
-        hello.5
+        result: add(.25, 85)
     ";
 
     fn script() -> MemoryLangScript {
