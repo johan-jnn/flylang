@@ -45,15 +45,52 @@ pub enum LangToken {
     Minus,
     Multiply,
     Divide,
+    EuclDivide,
     Power,
 
     And,
     Or,
     Xor,
 
-    Digit,
+    Integer,
+    Float,
+
+    PropAccess,
+
+    // "End-Of-Instruction"
+    Eoi,
 }
 
+impl LangToken {
+    pub fn is_bool_operation(&self) -> bool {
+        matches!(
+            self,
+            LangToken::And
+                | LangToken::Xor
+                | LangToken::Or
+                | LangToken::Equal
+                | LangToken::LowerThan
+                | LangToken::GreaterThan
+                | LangToken::Negation
+        )
+    }
+    pub fn is_calc_operation(&self) -> bool {
+        matches!(
+            self,
+            LangToken::Plus
+                | LangToken::Minus
+                | LangToken::Power
+                | LangToken::Multiply
+                | LangToken::Divide
+                | LangToken::EuclDivide
+        )
+    }
+    pub fn is_operation(&self) -> bool {
+        self.is_bool_operation() || self.is_calc_operation()
+    }
+}
+
+#[derive(Debug, Clone)]
 pub struct ScriptToken<'a> {
     pub token: LangToken,
     pub loc: LangScriptSlice<'a>,

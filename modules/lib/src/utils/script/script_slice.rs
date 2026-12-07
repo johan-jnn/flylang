@@ -17,4 +17,8 @@ impl<'slice> LangScriptSlice<'slice> {
             Ok(Self { script, slice })
         }
     }
+
+    pub fn src(&self) -> String {
+        self.script.src()[self.slice[0]..self.slice[1]].to_string()
+    }
 }

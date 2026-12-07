@@ -10,3 +10,11 @@ impl LangScript for MemoryLangScript {
         self.src.clone()
     }
 }
+
+impl From<&str> for MemoryLangScript {
+    fn from(value: &str) -> Self {
+        MemoryLangScript {
+            src: value.to_string(),
+        }
+    }
+}

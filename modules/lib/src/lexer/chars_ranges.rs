@@ -2,7 +2,7 @@ use std::ops::{RangeBounds, RangeInclusive};
 
 type CharRangeDef = &'static [RangeInclusive<u32>];
 
-pub static DIGITS: CharRangeDef = &[30..=39];
+pub static DIGITS: CharRangeDef = &[0x30..=0x39];
 
 pub static WORD_BASE: CharRangeDef = &[0x41..=0x5a, 0x61..=0x7a, 0xc380..=0xcaaf];
 pub static WORD_NOT_FIRST: CharRangeDef = &[30..=39];

@@ -1,5 +1,5 @@
 pub mod ast;
 pub mod flylang;
-mod interfaces;
-mod lexer;
-mod utils;
+pub mod interfaces;
+pub mod lexer;
+pub mod utils;
