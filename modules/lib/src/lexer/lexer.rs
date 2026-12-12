@@ -200,8 +200,11 @@ impl<'script> LangLexer<'script> {
                         break;
                     }
                     "\\" => {
-                        // ! Might raise an indexOutOfBound issue
-                        self.increase_by(2);
+                        self.increase();
+                        if !self.look_ahead(1).is_empty() {
+                            self.increase();
+                        }
+
                         continue;
                     }
                     _ => {}
@@ -246,7 +249,15 @@ impl<'script> LangLexer<'script> {
                 Some(LangToken::VarDeclaration(is_const))
             }
             "=" => Some(LangToken::Equal),
-            "&" => Some(LangToken::And),
+            "&" => {
+                if self.literal.is_inside() && self.look_ahead(1) == "(" {
+                    self.blocks.up();
+                    self.literal.go_outside();
+                    Some(LangToken::StrTemplateBegin)
+                } else {
+                    Some(LangToken::And)
+                }
+            }
             "?" => Some(LangToken::Or),
             "+" => Some(LangToken::Plus),
             "-" => Some(LangToken::Minus),
@@ -329,11 +340,6 @@ impl<'script> LangLexer<'script> {
                 self.retreive();
                 None
             }
-            STRING_TEMPLATE_OPENNER => {
-                self.blocks.up();
-                self.literal.go_outside();
-                Some(LangToken::StrTemplateBegin)
-            }
             _ => None,
         };
 
@@ -342,10 +348,13 @@ impl<'script> LangLexer<'script> {
         };
 
         if value.len() == 1 {
-            return self.map_for_digit().or_else(|| self.map_for_word());
+            let mapped = self.map_for_digit().or_else(|| self.map_for_word());
+            if mapped.is_some() {
+                return mapped;
+            }
         }
 
-        None
+        Some(LangToken::Unmapped)
     }
 
     pub fn lexify(&mut self) -> Vec<ScriptToken<'script>> {

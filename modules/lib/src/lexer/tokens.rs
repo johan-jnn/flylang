@@ -63,6 +63,9 @@ pub enum LangToken {
 
     // "End-Of-Instruction"
     Eoi,
+
+    // A token that is not build-in mapped
+    Unmapped,
 }
 
 impl LangToken {
