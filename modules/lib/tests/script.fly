@@ -1,1 +1,3 @@
-"hello &((bonour + "hello")) helo"
+fn | hello (
+    return @hello| 5
+)

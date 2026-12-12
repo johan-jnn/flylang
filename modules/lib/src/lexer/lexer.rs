@@ -340,7 +340,7 @@ impl<'script> LangLexer<'script> {
                 }
 
                 self.retreive();
-                None
+                return None;
             }
             "@" => {
                 if self.look_ahead(2).len() == 2 {
