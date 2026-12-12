@@ -42,7 +42,7 @@ pub enum LangToken {
     BlockOpen,
     BlockClose,
 
-    ScopeDeclaration,
+    Scope,
 
     Plus,
     Minus,

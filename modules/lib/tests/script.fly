@@ -1,1 +1,12 @@
-"hello &(bonkjour\)"
+fn add(a,b,
+    fn assert_positive(nb,
+        if(nb < 0,
+            return @add 0
+        )
+    )
+
+    assert_positive(a);
+    assert_positive(b);
+
+    return a + b
+)

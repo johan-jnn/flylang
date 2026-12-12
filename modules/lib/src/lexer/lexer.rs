@@ -178,6 +178,7 @@ impl<'script> LangLexer<'script> {
             "cs" => Some(LangToken::Cs),
             "from" => Some(LangToken::From),
             "in" => Some(LangToken::In),
+            "kind" => Some(LangToken::Kind),
             _ => Some(LangToken::Word),
         }
     }
@@ -338,6 +339,24 @@ impl<'script> LangLexer<'script> {
                 }
 
                 self.retreive();
+                None
+            }
+            "@" => {
+                if self.look_ahead(2).len() == 2 {
+                    let slice_dump = self.slice.clone();
+                    self.retreive();
+                    self.increase();
+
+                    let word = self.map_for_word();
+                    self.slice[0] = slice_dump[0];
+
+                    if word.is_some() {
+                        return Some(LangToken::Scope);
+                    }
+
+                    self.slice = slice_dump;
+                }
+
                 None
             }
             _ => None,
