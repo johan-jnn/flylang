@@ -19,6 +19,13 @@ impl LangScript for FileLangScript {
 }
 
 impl FileLangScript {
+    pub fn new(path: String) -> Self {
+        Self {
+            src: None,
+            path: PathBuf::from(path),
+        }
+    }
+
     pub fn read(&mut self) {
         let result = read_to_string(&self.path);
         if let Ok(content) = result {

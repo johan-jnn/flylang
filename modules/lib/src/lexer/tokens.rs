@@ -19,6 +19,9 @@ pub enum LangToken {
 
     StringToggle,
     CharToggler,
+    Literal,
+    StrTemplateBegin,
+    StrTemplateEnd,
 
     Negation,
 

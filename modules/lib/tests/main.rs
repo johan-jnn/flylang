@@ -1,30 +1,33 @@
 use lib::lexer::lexer::LangLexer;
-use lib::utils::script::vendors::mem_script::MemoryLangScript;
 
 #[cfg(test)]
 mod tests {
+    use std::env::current_dir;
+
+    use lib::utils::script::{script::LangScript, vendors::file_script::FileLangScript};
+
     use super::*;
 
     const SCRIPT: &str = "
-        fn add(a, b,
-            return a.to_int() + .b
-        )
-
-        cs Dog(
-
-        )
-
-        result: add(.25, 85)
+        \"Hello les .je je sui &(hello)\"
     ";
 
-    fn script() -> MemoryLangScript {
-        MemoryLangScript::from(SCRIPT)
+    fn script() -> Box<dyn LangScript> {
+        // MemoryLangScript::from(SCRIPT)
+        let mut script = FileLangScript::new(format!(
+            "{}/{}",
+            current_dir().expect("No pwd available").to_string_lossy(),
+            "./tests/script.fly"
+        ));
+        script.read();
+
+        Box::new(script)
     }
 
     #[test]
     fn lexer() {
         let script = script();
-        let mut lexer = LangLexer::new(&script);
+        let mut lexer = LangLexer::new(script.as_ref());
 
         let tokens = lexer.lexify();
 

@@ -11,7 +11,7 @@ impl<'slice> LangScriptSlice<'slice> {
         script: &'script dyn LangScript,
         slice: [usize; 2],
     ) -> Result<LangScriptSlice<'slice>, ScriptError> {
-        if slice[1] < slice[0] || script.src().len() <= slice[1] {
+        if slice[1] < slice[0] || slice[1] > script.src().len() {
             Err(ScriptError::InvalidSlice(slice, script.src().len()))
         } else {
             Ok(Self { script, slice })
@@ -37,9 +37,19 @@ impl<'slice> LangScriptSlice<'slice> {
     pub fn line_indexes(&self) -> [usize; 2] {
         // ? Number of characters before the '\n'
         self.slice.map(|index| {
+            if index >= self.script.src().len() {
+                return self
+                    .script
+                    .src()
+                    .lines()
+                    .last()
+                    .expect("Script does not have any line")
+                    .len();
+            }
+
             let mut line_index = 0usize;
 
-            while index - line_index > 0 {
+            while line_index < index {
                 let c = self
                     .script
                     .src()

@@ -1,4 +1,4 @@
 pub mod lexer;
 pub mod chars_ranges;
 pub mod tokens;
-pub mod errors;
+pub mod chars_sequences;

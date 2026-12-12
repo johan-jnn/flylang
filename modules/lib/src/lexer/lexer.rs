@@ -1,19 +1,26 @@
 use std::{
-    cmp::{max, min},
-    f32::consts::E,
+    cmp::min,
+    ops::{AddAssign, RemAssign, SubAssign},
+    time,
 };
 
 use crate::{
     lexer::{
         chars_ranges::{DIGITS, WORD_BASE, WORD_NOT_FIRST, is_in_range},
+        chars_sequences::{STRING_CHAR_TOGGLER, STRING_TEMPLATE_OPENNER, STRING_TOGGLER},
         tokens::{LangToken, ScriptToken},
     },
-    utils::script::{errors::ScriptError, script::LangScript, script_slice::LangScriptSlice},
+    utils::{
+        script::{errors::ScriptError, script::LangScript, script_slice::LangScriptSlice},
+        states::{door::Door, multifloor::MultiFloor},
+    },
 };
 
 #[derive(Debug, Clone)]
 pub struct LangLexer<'script> {
     slice: [usize; 2],
+    literal: Door,
+    blocks: MultiFloor<usize>,
     pub script: &'script dyn LangScript,
 }
 
@@ -21,6 +28,8 @@ impl<'script> LangLexer<'script> {
     pub fn new(script: &'script dyn LangScript) -> Self {
         Self {
             slice: [0, 0],
+            literal: Door::new(),
+            blocks: MultiFloor::new(),
             script,
         }
     }
@@ -175,6 +184,47 @@ impl<'script> LangLexer<'script> {
 
     fn map(&mut self, last_token: Option<LangToken>) -> Option<LangToken> {
         let value = self.dump();
+
+        // 2 literals cannot be followed
+        let build_literal = self.literal.is_inside()
+            && last_token
+                .as_ref()
+                .is_none_or(|t| !matches!(t, LangToken::Literal));
+
+        if build_literal {
+            let max = self.script.src().len();
+
+            loop {
+                match self.look_ahead(1).as_str() {
+                    "" | STRING_TOGGLER | STRING_CHAR_TOGGLER => {
+                        break;
+                    }
+                    "\\" => {
+                        // ! Might raise an indexOutOfBound issue
+                        self.increase_by(2);
+                        continue;
+                    }
+                    _ => {}
+                };
+
+                if matches!(self.look_ahead(2).as_str(), STRING_TEMPLATE_OPENNER) {
+                    break;
+                }
+
+                self.increase();
+
+                if self.slice[1] >= max {
+                    break;
+                }
+            }
+
+            if self.dump().is_empty() {
+                return None;
+            }
+
+            return Some(LangToken::Literal);
+        }
+
         if value.trim().is_empty() {
             if !value.is_empty() {
                 // Blank character
@@ -195,9 +245,9 @@ impl<'script> LangLexer<'script> {
 
                 Some(LangToken::VarDeclaration(is_const))
             }
-            "=" => Some(LangToken::Negation),
-            "&" => Some(LangToken::Negation),
-            "?" => Some(LangToken::Negation),
+            "=" => Some(LangToken::Equal),
+            "&" => Some(LangToken::And),
+            "?" => Some(LangToken::Or),
             "+" => Some(LangToken::Plus),
             "-" => Some(LangToken::Minus),
             "*" => {
@@ -218,8 +268,21 @@ impl<'script> LangLexer<'script> {
             }
             "{" => Some(LangToken::ObjectOpen),
             "}" => Some(LangToken::ObjectClose),
-            "(" => Some(LangToken::BlockOpen),
-            ")" => Some(LangToken::BlockClose),
+            "(" => {
+                self.blocks.current_mut().add_assign(1);
+                Some(LangToken::BlockOpen)
+            }
+            ")" => {
+                if self.blocks.current() > &0 {
+                    self.blocks.current_mut().sub_assign(1);
+                } else if self.literal.is_recurcively_outside() {
+                    self.blocks.down();
+                    self.literal.quit_outside();
+                    return Some(LangToken::StrTemplateEnd);
+                }
+
+                Some(LangToken::BlockClose)
+            }
             "," => Some(LangToken::ArgSeparator),
             "." => {
                 let is_float_token = last_token.is_none_or(|t| {
@@ -230,14 +293,47 @@ impl<'script> LangLexer<'script> {
                 });
 
                 if is_float_token {
-                    self.map_for_digit()
-                } else {
-                    Some(LangToken::PropAccess)
+                    let mapped = self.map_for_digit();
+                    if mapped.is_some() {
+                        return mapped;
+                    }
+
+                    // If the float token is None, then the syntax is invalid, and the parser will surely raise an error.
+                    self.slice[1] = self.slice[0] + 1;
                 }
+                Some(LangToken::PropAccess)
             }
-            "\"" => Some(LangToken::StringToggle),
-            "'" => Some(LangToken::CharToggler),
+            STRING_TOGGLER | STRING_CHAR_TOGGLER => {
+                if self.literal.is_inside() {
+                    self.literal.quit_inside();
+                } else {
+                    self.literal.go_inside();
+                }
+
+                Some(if value == "'" {
+                    LangToken::StringToggle
+                } else {
+                    LangToken::CharToggler
+                })
+            }
             ";" => Some(LangToken::Eoi),
+            "|" => {
+                let end_by = if self.look_ahead(1) == "|" { '\n' } else { '|' };
+                let max = self.script.src().len();
+                self.increase();
+
+                while !(self.dump().ends_with(end_by) || self.slice[1] >= max) {
+                    self.increase();
+                }
+
+                self.retreive();
+                None
+            }
+            STRING_TEMPLATE_OPENNER => {
+                self.blocks.up();
+                self.literal.go_outside();
+                Some(LangToken::StrTemplateBegin)
+            }
             _ => None,
         };
 
@@ -270,6 +366,15 @@ impl<'script> LangLexer<'script> {
             } else {
                 self.increase();
             }
+        }
+
+        // In a successful scenario, the slice's start index is the length of the input script
+        // This should never appen
+        if self.slice[0] != max {
+            panic!(
+                "Lexing error : invalid final slice ({:?} - {}).",
+                self.slice, max
+            );
         }
 
         result
