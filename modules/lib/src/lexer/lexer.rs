@@ -1,7 +1,6 @@
 use std::{
     cmp::min,
-    ops::{AddAssign, RemAssign, SubAssign},
-    time,
+    ops::{AddAssign, SubAssign},
 };
 
 use crate::{
@@ -188,6 +187,7 @@ impl<'script> LangLexer<'script> {
 
         // 2 literals cannot be followed
         let build_literal = self.literal.is_inside()
+            && !matches!(value.as_str(), STRING_TOGGLER | STRING_CHAR_TOGGLER)
             && last_token
                 .as_ref()
                 .is_none_or(|t| !matches!(t, LangToken::Literal));
@@ -252,6 +252,7 @@ impl<'script> LangLexer<'script> {
             "=" => Some(LangToken::Equal),
             "&" => {
                 if self.literal.is_inside() && self.look_ahead(1) == "(" {
+                    self.increase();
                     self.blocks.up();
                     self.literal.go_outside();
                     Some(LangToken::StrTemplateBegin)
@@ -344,8 +345,7 @@ impl<'script> LangLexer<'script> {
             "@" => {
                 if self.look_ahead(2).len() == 2 {
                     let slice_dump = self.slice.clone();
-                    self.retreive();
-                    self.increase();
+                    self.forward();
 
                     let word = self.map_for_word();
                     self.slice[0] = slice_dump[0];
