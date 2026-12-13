@@ -4,7 +4,7 @@ use lib::lexer::lexer::LangLexer;
 mod tests {
     use std::env::current_dir;
 
-    use lib::utils::script::{script::LangScript, vendors::file_script::FileLangScript};
+    use lib::utils::script::{script::LangScript, vendors::file::FileLangScript};
 
     use super::*;
 

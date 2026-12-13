@@ -10,16 +10,16 @@ use crate::{
         tokens::{LangToken, ScriptToken},
     },
     utils::{
-        script::{errors::ScriptError, script::LangScript, script_slice::LangScriptSlice},
-        states::{door::Door, multifloor::MultiFloor},
+        script::{errors::ScriptError, script::LangScript, slice::LangScriptSlice},
+        states::{room::Room, floors::Floors},
     },
 };
 
 #[derive(Debug, Clone)]
 pub struct LangLexer<'script> {
     slice: [usize; 2],
-    literal: Door,
-    blocks: MultiFloor<usize>,
+    literal: Room,
+    blocks: Floors<usize>,
     pub script: &'script dyn LangScript,
 }
 
@@ -27,8 +27,8 @@ impl<'script> LangLexer<'script> {
     pub fn new(script: &'script dyn LangScript) -> Self {
         Self {
             slice: [0, 0],
-            literal: Door::new(),
-            blocks: MultiFloor::new(),
+            literal: Room::new(),
+            blocks: Floors::new(),
             script,
         }
     }
@@ -110,7 +110,7 @@ impl<'script> LangLexer<'script> {
 
             if next == "." {
                 if is_float {
-                    return None;
+                    break;
                 }
 
                 is_float = true;
@@ -298,12 +298,7 @@ impl<'script> LangLexer<'script> {
             }
             "," => Some(LangToken::ArgSeparator),
             "." => {
-                let is_float_token = last_token.is_none_or(|t| {
-                    !matches!(
-                        t,
-                        LangToken::Word | LangToken::BlockClose | LangToken::ObjectClose
-                    )
-                });
+                let is_float_token = last_token.is_none_or(|t| !t.has_properties());
 
                 if is_float_token {
                     let mapped = self.map_for_digit();

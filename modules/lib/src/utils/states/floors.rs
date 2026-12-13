@@ -1,14 +1,14 @@
 use std::fmt::Debug;
 
 #[derive(Debug, Clone)]
-pub struct MultiFloor<T>
+pub struct Floors<T>
 where
     T: Sized + Default,
 {
     floors: Vec<T>,
 }
 
-impl<T: Sized + Default> MultiFloor<T> {
+impl<T: Sized + Default> Floors<T> {
     pub fn new() -> Self {
         Self {
             floors: vec![T::default()],

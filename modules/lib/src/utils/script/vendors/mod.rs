@@ -1,2 +1,2 @@
-pub mod file_script;
-pub mod mem_script;
+pub mod file;
+pub mod memory;

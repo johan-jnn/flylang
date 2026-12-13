@@ -1,2 +1,2 @@
-pub mod door;
-pub mod multifloor;
+pub mod room;
+pub mod floors;

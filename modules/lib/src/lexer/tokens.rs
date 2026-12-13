@@ -1,4 +1,4 @@
-use crate::utils::script::script_slice::LangScriptSlice;
+use crate::utils::script::slice::LangScriptSlice;
 
 #[derive(Debug, Clone)]
 pub enum LangToken {
@@ -94,6 +94,15 @@ impl LangToken {
     }
     pub fn is_operation(&self) -> bool {
         self.is_bool_operation() || self.is_calc_operation()
+    }
+    pub fn is_number(&self) -> bool {
+        matches!(self, LangToken::Integer | LangToken::Float)
+    }
+    pub fn has_properties(&self) -> bool {
+        matches!(
+            self,
+            LangToken::Word | LangToken::BlockClose | LangToken::ObjectClose
+        ) || self.is_number()
     }
 }
 

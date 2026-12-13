@@ -1,11 +1,11 @@
 /// A 'door' is a simple state than can be defined by you as if you're "inside" or "outside" some state.
 /// For exemple, it can be used to know if you're in a string or not, recurcively (like a string than is not inside a string that is in a string)
 #[derive(Debug, Clone)]
-pub struct Door {
+pub struct Room {
     state: usize,
 }
 
-impl Door {
+impl Room {
     /// Create a new door and place you outside the state
     pub fn new() -> Self {
         Self::default()
@@ -62,7 +62,7 @@ impl Door {
     }
 }
 
-impl Default for Door {
+impl Default for Room {
     fn default() -> Self {
         Self { state: 0 }
     }

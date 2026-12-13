@@ -1,6 +1,6 @@
 use std::process::exit;
 
-use crate::utils::script::script_slice::LangScriptSlice;
+use crate::utils::script::slice::LangScriptSlice;
 
 pub trait LangRaisable<'script> {
     fn slice(&self) -> &LangScriptSlice<'script>;
