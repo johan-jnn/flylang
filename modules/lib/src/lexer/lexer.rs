@@ -20,6 +20,7 @@ pub struct LangLexer<'script> {
     slice: [usize; 2],
     literal: Room,
     blocks: Floors<usize>,
+    in_modifier: bool,
     pub script: &'script dyn LangScript,
 }
 
@@ -29,6 +30,7 @@ impl<'script> LangLexer<'script> {
             slice: [0, 0],
             literal: Room::new(),
             blocks: Floors::new(),
+            in_modifier: false,
             script,
         }
     }
@@ -195,6 +197,10 @@ impl<'script> LangLexer<'script> {
         // 2 literals cannot be followed
         let build_literal = self.literal.is_inside()
             && !matches!(dump.as_str(), STRING_TOGGLER | STRING_CHAR_TOGGLER)
+            && !matches!(
+                (dump.clone() + &self.look_ahead(1)).as_str(),
+                STRING_TEMPLATE_OPENNER
+            )
             && last_token
                 .as_ref()
                 .is_none_or(|t| !matches!(t, LangToken::Literal));
@@ -257,6 +263,15 @@ impl<'script> LangLexer<'script> {
                 Some(LangToken::VarDeclaration(is_const))
             }
             "=" => Some(LangToken::Equal),
+            "#" => {
+                if self.look_ahead(1) == "(" {
+                    self.increase();
+                    self.in_modifier = true;
+                    Some(LangToken::ModifierBegin)
+                } else {
+                    None
+                }
+            }
             "<" => {
                 if self.look_ahead(1) == "=" {
                     self.increase();
@@ -315,6 +330,9 @@ impl<'script> LangLexer<'script> {
                     self.blocks.down();
                     self.literal.leave_outside();
                     return Some(LangToken::StrTemplateEnd);
+                } else if self.in_modifier {
+                    self.in_modifier = false;
+                    return Some(LangToken::ModifierEnd);
                 }
 
                 Some(LangToken::BlockClose)

@@ -23,6 +23,9 @@ pub enum LangToken {
     StrTemplateBegin,
     StrTemplateEnd,
 
+    ModifierBegin,
+    ModifierEnd,
+
     Negation,
 
     Equal,

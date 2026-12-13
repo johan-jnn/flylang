@@ -1,16 +1,80 @@
-cs Animal(
-    fn(a, b,
-        me.a: a;
-        me.b: b;
-    )
-)
+|| Flylang example script
+|| Covers the syntax described in docs/syntax and the tokens the lexer recognizes.
 
-cs Dog(
-    fn(
-        Animal("wouaf", "bruno");
+| Block comment:
+  it ends at the next pipe character. |
+
+|| Variables and constants
+MAX_LIFE:: 100;
+life: MAX_LIFE;
+ratio: .5;
+speed: 12.75;
+
+|| Operations
+life -: 2;
+pow: 2;
+pow **: 2**2;
+half: life / 2;
+quotient: life // 3;
+is_alive: !(life = 0) & (speed ? ratio);
+
+|| Modifier
+fn debug(def, args,
+    std.out(def, args);
+    return def;
+);
+
+#(debug)
+traced: true;
+
+|| Named and anonymous functions
+fn add(a, b,
+    return a + b;
+);
+
+double: fn(x,
+    return x * 2;
+);
+
+|| Function scope and multiscope return
+fn search @outer(items,
+    fn killer(
+        return @outer true;
+    );
+
+    killer();
+    std.out("This will never be printed.");
+);
+
+|| Classes, methods and property access
+cs Animal(
+    fn(name, sound,
+        me.name: name;
+        me.sound: sound;
     ),
 
-    fn name(
-        return me.b;
+    fn speak(
+        return "&(me.name) says &(me.sound)";
     )
-)
+);
+
+cs Dog(
+    fn(name,
+        Animal(name, 'wouaf');
+    ),
+
+    fn describe(
+        || Nested string template
+        return "Dog: &(me.speak() + " (&(me.name))")";
+    )
+);
+
+rex: Dog("Rex");
+std.out(rex.describe(), add(1, 2).value, 3.14.round());
+
+|| Escaped quote inside a string
+std.out("He said \"hello\"");
+
+|| Loop control breakers
+pass;
+stop;
