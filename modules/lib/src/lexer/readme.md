@@ -16,7 +16,7 @@ let script = MemoryLangScript::from("x : 1 + 2;");
 let tokens = LangLexer::new(&script).lexify();
 
 for t in &tokens {
-    println!("{:?} -> {:?}", t.token, t.loc.src());
+    println!("{:?} -> {:?}", t.token, t.loc.content());
 }
 ```
 
@@ -24,12 +24,12 @@ for t in &tokens {
 
 ## Files
 
-| File                  | Content                                                                                 |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| `lexer.rs`            | `LangLexer`: the lexing state machine and its `lexify()` entry point.                   |
-| `tokens.rs`           | `LangToken` (token kinds), its helpers (`is_operation`, `has_properties`, ...) and `ScriptToken`.         |
-| `chars_ranges.rs`     | Unicode code point ranges (digits, word characters) and the `is_in_range` helper.       |
-| `chars_sequences.rs`  | Fixed character sequences: string togglers and the string template opener `&(`.        |
+| File                 | Content                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| `lexer.rs`           | `LangLexer`: the lexing state machine and its `lexify()` entry point.                     |
+| `tokens.rs`          | `LangToken` (token kinds), its helpers (`is_operation`, `is_number`, `has_properties`, ...) and `ScriptToken`. |
+| `chars_ranges.rs`    | Unicode code point ranges (digits, word characters) and the `is_in_range` helper.         |
+| `chars_sequences.rs` | Fixed character sequences: string togglers and the string template opener `&(`.          |
 
 ## How it works
 
@@ -39,14 +39,20 @@ The lexer moves a window `[start, end]` (`slice`) over the source:
 2. If it recognizes a token, the lexer emits it and moves `start` to `end`.
 3. If not, it widens the window by one character and tries again.
 
-Some rules read more characters ahead to consume a full token, such as `**`, `::`, numbers, words and comments.
+Indexes count characters, not bytes, so the source can contain any UTF-8 text.
+
+Some rules read more characters ahead to consume a full token, such as `**`, `::`, `<=`, numbers, words and comments.
 
 When `lexify()` returns, `start` must equal the source length. If it doesn't, the lexer panics.
 
 ### State
 
-- `literal` (`Room`): whether the lexer is inside a string, and how deep it is in nested string templates. Entering a string or a template moves one room deeper; an odd depth means inside a string.
-- `blocks` (`Floors<usize>`): how many `(` are open on each template level (one floor per template). This lets the lexer tell a normal `)` from the `)` that closes a string template.
+- `literal` (`Room`): whether the lexer is inside a string, and how deeply strings and templates are nested. Entering a string or a template moves one room deeper. An odd depth means the lexer is inside a string.
+- `blocks` (`Floors<(usize, bool)>`): one floor for the root code, plus one floor for each open string template (`&(`) or modifier (`#(`). Each floor keeps:
+  - the number of `(` open on that floor,
+  - whether a modifier opened the floor.
+
+  When a `)` arrives and no `(` is open on the current floor, it closes what opened the floor: `ModifierEnd` for a modifier, `StrTemplateEnd` for a template. This lets templates and modifiers nest inside each other (see `tests/nesting.fly`).
 
 ## Token mapping
 
@@ -61,30 +67,35 @@ Whitespace is skipped. Comments are skipped too and produce no tokens:
 
 ### Symbols
 
-| Source | Token                                                                           |
-| ------ | ------------------------------------------------------------------------------- |
-| `:`    | `VarDeclaration(false)`                                                         |
-| `::`   | `VarDeclaration(true)` (constant)                                               |
-| `=`    | `Equal`                                                                         |
-| `!`    | `Negation`                                                                      |
-| `&`    | `And`, or `StrTemplateBegin` when `&(` appears inside a string                  |
-| `?`    | `Or`                                                                            |
-| `+`    | `Plus`                                                                          |
-| `-`    | `Minus`                                                                         |
-| `*`    | `Multiply`                                                                      |
-| `**`   | `Power`                                                                         |
-| `/`    | `Divide`                                                                        |
-| `//`   | `EuclDivide`                                                                    |
-| `{` `}`| `ObjectOpen`, `ObjectClose`                                                     |
-| `(` `)`| `BlockOpen`, `BlockClose`, or `StrTemplateEnd` when the `)` closes a template   |
-| `,`    | `ArgSeparator`                                                                  |
-| `.`    | `PropAccess`, or the start of a float (see [Numbers](#numbers))                 |
-| `;`    | `Eoi` (End Of Instruction)                                                      |
-| `@name`| `Scope` (one token covering `@` and the word)                                   |
+| Source  | Token                                                                                      |
+| ------- | ------------------------------------------------------------------------------------------ |
+| `:`     | `VarDeclaration(false)`                                                                    |
+| `::`    | `VarDeclaration(true)` (constant)                                                          |
+| `=`     | `Equal`                                                                                    |
+| `<` `<=`| `Lower`, `LowerEqual`                                                                      |
+| `>` `>=`| `Higher`, `HigherEqual`                                                                    |
+| `!`     | `Negation`                                                                                 |
+| `&`     | `And`, or `StrTemplateBegin` when `&(` appears inside a string                             |
+| `?`     | `Or`                                                                                       |
+| `~`     | `Xor`                                                                                      |
+| `+`     | `Plus`                                                                                     |
+| `-`     | `Minus`                                                                                    |
+| `*`     | `Multiply`                                                                                 |
+| `**`    | `Power`                                                                                    |
+| `/`     | `Divide`                                                                                   |
+| `//`    | `EuclDivide`                                                                               |
+| `{` `}` | `ObjectOpen`, `ObjectClose`                                                                |
+| `(`     | `BlockOpen`                                                                                |
+| `)`     | `BlockClose`, or `StrTemplateEnd` / `ModifierEnd` when it closes a template or a modifier  |
+| `#(`    | `ModifierBegin` (see [Modifiers](#modifiers))                                              |
+| `,`     | `ArgSeparator`                                                                             |
+| `.`     | `PropAccess`, or the start of a float (see [Numbers](#numbers))                            |
+| `;`     | `Eoi` (End Of Instruction)                                                                 |
+| `@name` | `Scope` (one token covering `@` and the word)                                              |
 
 ### Words and keywords
 
-A word starts with `A-Z`, `a-z` or `_`, followed by any of those characters or digits `0-9`.
+A word starts with `A-Z`, `a-z`, `_` or any character from U+00A1 upward, such as accented letters. The following characters can also be digits `0-9`.
 
 These words become keywords:
 
@@ -93,8 +104,14 @@ These words become keywords:
 | `fn`     | `Fn`     |
 | `cs`     | `Cs`     |
 | `kind`   | `Kind`   |
+| `use`    | `Use`    |
 | `from`   | `From`   |
 | `in`     | `In`     |
+| `if`     | `If`     |
+| `else`   | `Else`   |
+| `while`  | `While`  |
+| `until`  | `Until`  |
+| `each`   | `Each`   |
 | `return` | `Return` |
 | `pass`   | `Pass`   |
 | `stop`   | `Stop`   |
@@ -114,27 +131,41 @@ A `.` that is not followed by a digit makes the number malformed: `1.` becomes `
 
 ### Strings and templates
 
-`"` and `'` both open and close a string. They emit `CharToggler` and `StringToggle`.
+`"` and `'` both open and close a string. `"` emits `StringToggle`, and `'` emits `CharToggler`.
 The text between them is one `Literal` token.
 
 - Escapes (`\x`) are kept as written in the literal. The lexer doesn't decode them.
-- Inside a string, `&(` emits `StrTemplateBegin`. The lexer then reads normal code, which can include nested strings and parentheses, until the matching `)`. That `)` emits `StrTemplateEnd`, and the string continues.
+- Inside a string, `&(` emits `StrTemplateBegin`, even at the very start of the string. The lexer then reads normal code until the matching `)`. That code can include nested strings, parentheses and modifiers. The matching `)` emits `StrTemplateEnd`, and the string continues.
 
 Example: `"Hello &(name)!"` gives:
 
 ```text
-CharToggler  Literal("Hello ")  StrTemplateBegin  Word(name)  StrTemplateEnd  Literal("!")  CharToggler
+StringToggle  Literal("Hello ")  StrTemplateBegin  Word(name)  StrTemplateEnd  Literal("!")  StringToggle
 ```
+
+### Modifiers
+
+`#(` emits `ModifierBegin` and opens a new floor. The modifier list ends at the matching `)`, which emits `ModifierEnd`. Parentheses, templates and other modifiers can appear inside.
+
+Example: `#(log("&(x)"), f)` gives:
+
+```text
+ModifierBegin  Word(log)  BlockOpen  StringToggle  StrTemplateBegin  Word(x)  StrTemplateEnd
+StringToggle  BlockClose  ArgSeparator  Word(f)  ModifierEnd
+```
+
+A `#` that isn't followed by `(` becomes `Unmapped`.
 
 ### Unmapped
 
-Anything else becomes `Unmapped`, for example `<`, `>`, `#` or `1.`.
+Anything else becomes `Unmapped`, for example `$`, a lone `#` or `1.`.
 
-## Reserved tokens
+## Tests
 
-`LangToken` defines these variants, but the lexer doesn't emit them yet:
+- `tests/script.fly`: an example script that covers the documented syntax.
+- `tests/nesting.fly`: nesting cases for templates, modifiers and parentheses. Each case comes with a comment that gives the expected tokens.
 
-`If`, `Else`, `Use`, `While`, `Until`, `Each`, `Xor`, `LowerThan`, `GreaterThan`, `CommentToggle`, `LineCommentTrigger`.
+`tests/main.rs` lexes one of these files (currently `nesting.fly`) and prints the tokens. It doesn't compare them with the expected ones.
 
 ## Panics
 

@@ -381,7 +381,7 @@ impl<'script> LangLexer<'script> {
             ";" => Some(LangToken::Eoi),
             "|" => {
                 let end_by = if self.look_ahead(1) == "|" { '\n' } else { '|' };
-                let max = self.script.content().len();
+                let max = self.script.chars().len();
                 self.increase();
 
                 while !(self.dump().ends_with(end_by) || self.slice[1] >= max) {
