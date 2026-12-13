@@ -183,9 +183,20 @@ impl<'script> LangLexer<'script> {
             "stop" => Some(LangToken::Stop),
             "fn" => Some(LangToken::Fn),
             "cs" => Some(LangToken::Cs),
+
+            "use" => Some(LangToken::Use),
             "from" => Some(LangToken::From),
             "in" => Some(LangToken::In),
+
             "kind" => Some(LangToken::Kind),
+
+            "if" => Some(LangToken::If),
+            "else" => Some(LangToken::Else),
+
+            "while" => Some(LangToken::While),
+            "until" => Some(LangToken::Until),
+            "each" => Some(LangToken::Each),
+
             _ => Some(LangToken::Word),
         }
     }
@@ -310,6 +321,7 @@ impl<'script> LangLexer<'script> {
                     Some(LangToken::Multiply)
                 }
             }
+            "~" => Some(LangToken::Xor),
             "/" => {
                 if self.look_ahead(1) == "/" {
                     self.increase();

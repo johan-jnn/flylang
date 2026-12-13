@@ -34,9 +34,6 @@ pub enum LangToken {
     Higher,
     HigherEqual,
 
-    CommentToggle,
-    LineCommentTrigger,
-
     While,
     Until,
     Each,
