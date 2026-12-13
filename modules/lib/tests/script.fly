@@ -1,1 +1,16 @@
-héllo
+cs Animal(
+    fn(a, b,
+        me.a: a;
+        me.b: b;
+    )
+)
+
+cs Dog(
+    fn(
+        Animal("wouaf", "bruno");
+    ),
+
+    fn name(
+        return me.b;
+    )
+)

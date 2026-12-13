@@ -257,6 +257,22 @@ impl<'script> LangLexer<'script> {
                 Some(LangToken::VarDeclaration(is_const))
             }
             "=" => Some(LangToken::Equal),
+            "<" => {
+                if self.look_ahead(1) == "=" {
+                    self.increase();
+                    Some(LangToken::LowerEqual)
+                } else {
+                    Some(LangToken::Lower)
+                }
+            }
+            ">" => {
+                if self.look_ahead(1) == "=" {
+                    self.increase();
+                    Some(LangToken::HigherEqual)
+                } else {
+                    Some(LangToken::Higher)
+                }
+            }
             "&" => {
                 if self.literal.is_inside() && self.look_ahead(1) == "(" {
                     self.increase();

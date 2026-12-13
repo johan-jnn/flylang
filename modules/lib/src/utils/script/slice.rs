@@ -30,7 +30,7 @@ impl<'slice> LangScriptSlice<'slice> {
     pub fn lines(&self) -> [usize; 2] {
         // ? Number of '\n' before the slice's indexes
         self.slice.map(|index| {
-            self.script.chars()[index..]
+            self.script.chars()[..index]
                 .iter()
                 .filter(|c| *c == &'\n')
                 .count()
