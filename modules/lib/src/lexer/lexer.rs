@@ -19,8 +19,8 @@ use crate::{
 pub struct LangLexer<'script> {
     slice: [usize; 2],
     literal: Room,
-    blocks: Floors<usize>,
-    in_modifier: bool,
+    /// The "bool" is to know if the block is a modifier block
+    blocks: Floors<(usize, bool)>,
     pub script: &'script dyn LangScript,
 }
 
@@ -30,7 +30,6 @@ impl<'script> LangLexer<'script> {
             slice: [0, 0],
             literal: Room::new(),
             blocks: Floors::new(),
-            in_modifier: false,
             script,
         }
     }
@@ -266,7 +265,10 @@ impl<'script> LangLexer<'script> {
             "#" => {
                 if self.look_ahead(1) == "(" {
                     self.increase();
-                    self.in_modifier = true;
+                    self.blocks.up();
+                    self.blocks.current_mut().1 = true;
+                    self.blocks.current_mut().0.add_assign(1);
+
                     Some(LangToken::ModifierBegin)
                 } else {
                     None
@@ -320,22 +322,33 @@ impl<'script> LangLexer<'script> {
             "{" => Some(LangToken::ObjectOpen),
             "}" => Some(LangToken::ObjectClose),
             "(" => {
-                self.blocks.current_mut().add_assign(1);
+                if self.blocks.current().1 {
+                    self.blocks.up();
+                }
+
+                self.blocks.current_mut().0.add_assign(1);
                 Some(LangToken::BlockOpen)
             }
             ")" => {
-                if self.blocks.current() > &0 {
-                    self.blocks.current_mut().sub_assign(1);
+                if self.blocks.current().0 > 0 {
+                    self.blocks.current_mut().0.sub_assign(1);
                 } else if self.literal.is_recurcively_outside() {
                     self.blocks.down();
                     self.literal.leave_outside();
                     return Some(LangToken::StrTemplateEnd);
-                } else if self.in_modifier {
-                    self.in_modifier = false;
-                    return Some(LangToken::ModifierEnd);
                 }
 
-                Some(LangToken::BlockClose)
+                let token = if self.blocks.current().1 {
+                    LangToken::ModifierEnd
+                } else {
+                    LangToken::BlockClose
+                };
+
+                if self.blocks.current().0 == 0 {
+                    self.blocks.down();
+                }
+
+                Some(token)
             }
             "," => Some(LangToken::ArgSeparator),
             "." => {
