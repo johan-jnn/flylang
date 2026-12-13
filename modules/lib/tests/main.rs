@@ -8,16 +8,12 @@ mod tests {
 
     use super::*;
 
-    const SCRIPT: &str = "
-        \"Hello les .je je sui &(hello)\"
-    ";
-
     fn script() -> Box<dyn LangScript> {
         // MemoryLangScript::from(SCRIPT)
         let mut script = FileLangScript::new(format!(
             "{}/{}",
             current_dir().expect("No pwd available").to_string_lossy(),
-            "./tests/script.fly"
+            "./tests/nesting.fly"
         ));
         script.read();
 

@@ -19,7 +19,7 @@ use crate::{
 pub struct LangLexer<'script> {
     slice: [usize; 2],
     literal: Room,
-    /// The "bool" is to know if the block is a modifier block
+    /// The "bool" is to know if the floor has been openned by a modifier block
     blocks: Floors<(usize, bool)>,
     pub script: &'script dyn LangScript,
 }
@@ -267,7 +267,6 @@ impl<'script> LangLexer<'script> {
                     self.increase();
                     self.blocks.up();
                     self.blocks.current_mut().1 = true;
-                    self.blocks.current_mut().0.add_assign(1);
 
                     Some(LangToken::ModifierBegin)
                 } else {
@@ -322,33 +321,22 @@ impl<'script> LangLexer<'script> {
             "{" => Some(LangToken::ObjectOpen),
             "}" => Some(LangToken::ObjectClose),
             "(" => {
-                if self.blocks.current().1 {
-                    self.blocks.up();
-                }
-
-                self.blocks.current_mut().0.add_assign(1);
+                self.blocks.current_mut().0 += 1;
                 Some(LangToken::BlockOpen)
             }
             ")" => {
                 if self.blocks.current().0 > 0 {
-                    self.blocks.current_mut().0.sub_assign(1);
+                    self.blocks.current_mut().0 -= 1;
+                } else if self.blocks.current().1 {
+                    self.blocks.down();
+                    return Some(LangToken::ModifierEnd);
                 } else if self.literal.is_recurcively_outside() {
                     self.blocks.down();
                     self.literal.leave_outside();
                     return Some(LangToken::StrTemplateEnd);
                 }
 
-                let token = if self.blocks.current().1 {
-                    LangToken::ModifierEnd
-                } else {
-                    LangToken::BlockClose
-                };
-
-                if self.blocks.current().0 == 0 {
-                    self.blocks.down();
-                }
-
-                Some(token)
+                Some(LangToken::BlockClose)
             }
             "," => Some(LangToken::ArgSeparator),
             "." => {

@@ -1,0 +1,31 @@
+|| Nesting cases for modifiers, string templates and parentheses.
+|| Each `)` must close exactly what opened its floor:
+|| `#(` -> ModifierEnd, `&(` -> StrTemplateEnd, `(` -> BlockClose.
+
+|| 1. Simple modifier
+||    ModifierBegin Word ModifierEnd
+#(debug)
+a: 1;
+
+|| 2. String template inside a modifier
+||    ... StrTemplateBegin Word StrTemplateEnd StringToggle BlockClose ModifierEnd
+#(log("&(x)"))
+b: 2;
+
+|| 3. Modifier inside a string template
+||    ... StrTemplateBegin ModifierBegin Word ModifierEnd Word StrTemplateEnd Literal(" end")
+c: "&(#(f) x) end";
+
+|| 4. Nested parentheses inside a modifier
+||    ... BlockClose BlockClose ArgSeparator Word ModifierEnd
+#(f(g(x)), h)
+d: 4;
+
+|| 5. Nested modifiers
+||    ModifierBegin Word BlockOpen ModifierBegin Word ModifierEnd Word BlockClose ModifierEnd
+#(a(#(b) c))
+e: 5;
+
+|| 6. Parentheses inside a template, inside an open parenthesis
+||    ... BlockOpen Word BlockClose Word StrTemplateEnd Literal(" z") StringToggle BlockClose
+g("&(f(x) y) z");
