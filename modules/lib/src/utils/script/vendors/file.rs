@@ -4,14 +4,14 @@ use crate::utils::script::script::LangScript;
 
 #[derive(Debug, Clone)]
 pub struct FileLangScript {
-    src: Option<String>,
+    src: Option<Vec<char>>,
     pub path: PathBuf,
 }
 
 impl LangScript for FileLangScript {
-    fn src(&self) -> String {
+    fn chars(&self) -> &Vec<char> {
         if let Some(content) = &self.src {
-            return content.clone();
+            return content;
         } else {
             panic!("File has not been read.")
         }
@@ -29,7 +29,7 @@ impl FileLangScript {
     pub fn read(&mut self) {
         let result = read_to_string(&self.path);
         if let Ok(content) = result {
-            self.src.replace(content);
+            self.src.replace(content.chars().collect());
         }
     }
 }

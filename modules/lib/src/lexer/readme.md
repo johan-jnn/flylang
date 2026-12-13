@@ -10,7 +10,7 @@ Anything it can't recognize becomes a `LangToken::Unmapped` token, and the parse
 
 ```rust
 use crate::lexer::lexer::LangLexer;
-use crate::utils::script::vendors::mem_script::MemoryLangScript;
+use crate::utils::script::vendors::memory::MemoryLangScript;
 
 let script = MemoryLangScript::from("x : 1 + 2;");
 let tokens = LangLexer::new(&script).lexify();
@@ -27,7 +27,7 @@ for t in &tokens {
 | File                  | Content                                                                                 |
 | --------------------- | --------------------------------------------------------------------------------------- |
 | `lexer.rs`            | `LangLexer`: the lexing state machine and its `lexify()` entry point.                   |
-| `tokens.rs`           | `LangToken` (token kinds), its helpers (`is_operation`, ...) and `ScriptToken`.         |
+| `tokens.rs`           | `LangToken` (token kinds), its helpers (`is_operation`, `has_properties`, ...) and `ScriptToken`.         |
 | `chars_ranges.rs`     | Unicode code point ranges (digits, word characters) and the `is_in_range` helper.       |
 | `chars_sequences.rs`  | Fixed character sequences: string togglers and the string template opener `&(`.        |
 
@@ -45,8 +45,8 @@ When `lexify()` returns, `start` must equal the source length. If it doesn't, th
 
 ### State
 
-- `literal` (`Door`): whether the lexer is inside a string, and how deep it is in nested string templates.
-- `blocks` (`MultiFloor<usize>`): how many `(` are open on each template level. This lets the lexer tell a normal `)` from the `)` that closes a string template.
+- `literal` (`Room`): whether the lexer is inside a string, and how deep it is in nested string templates. Entering a string or a template moves one room deeper; an odd depth means inside a string.
+- `blocks` (`Floors<usize>`): how many `(` are open on each template level (one floor per template). This lets the lexer tell a normal `)` from the `)` that closes a string template.
 
 ## Token mapping
 
@@ -106,9 +106,11 @@ Any other word becomes `Word`.
 - `Integer`: one or more digits, such as `42`.
 - `Float`: digits with exactly one `.` followed by at least one digit, such as `3.14` or `.5`.
 
-A `.` right after a `Word`, `BlockClose` or `ObjectClose` is always `PropAccess`. This is how `a.b`, `f().x` and `{...}.x` work.
+A `.` right after a token that has properties (`Word`, `BlockClose`, `ObjectClose`, `Integer` or `Float`, see `LangToken::has_properties`) is always `PropAccess`. This is how `a.b`, `f().x`, `{...}.x` and `1.2.x` work.
 
-A malformed number, such as `1.` or `1.2.3`, becomes `Unmapped`.
+A number stops at a second `.`, so `1.2.3` gives `Float(1.2)`, `PropAccess`, `Integer(3)`.
+
+A `.` that is not followed by a digit makes the number malformed: `1.` becomes `Unmapped`.
 
 ### Strings and templates
 
@@ -140,6 +142,6 @@ The lexer is designed not to fail. It panics only when an internal rule is broke
 
 - A token's slice can't be turned into a `LangScriptSlice`.
 - The final slice doesn't end exactly at the end of the source.
-- A `Door` state assertion fails, for example on an unbalanced string or template state.
+- A `Room` state assertion fails, for example on an unbalanced string or template state.
 
 Any of these panics is a lexer bug.

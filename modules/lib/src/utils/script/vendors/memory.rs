@@ -2,19 +2,19 @@ use crate::utils::script::script::LangScript;
 
 #[derive(Debug, Clone)]
 pub struct MemoryLangScript {
-    src: String,
+    src: Vec<char>,
 }
 
 impl LangScript for MemoryLangScript {
-    fn src(&self) -> String {
-        self.src.clone()
+    fn chars(&self) -> &Vec<char> {
+        &self.src
     }
 }
 
 impl From<&str> for MemoryLangScript {
     fn from(value: &str) -> Self {
         MemoryLangScript {
-            src: value.to_string(),
+            src: value.chars().collect(),
         }
     }
 }

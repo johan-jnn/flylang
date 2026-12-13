@@ -11,7 +11,7 @@ use crate::{
     },
     utils::{
         script::{errors::ScriptError, script::LangScript, slice::LangScriptSlice},
-        states::{room::Room, floors::Floors},
+        states::{floors::Floors, room::Room},
     },
 };
 
@@ -61,12 +61,19 @@ impl<'script> LangLexer<'script> {
     }
 
     fn dump(&self) -> String {
-        self.script.src()[self.slice[0]..self.slice[1]].to_string()
+        LangScriptSlice::new(self.script, self.slice)
+            .expect("valid slice indexes")
+            .content()
+    }
+    fn len(&self) -> usize {
+        self.slice[1] - self.slice[0]
     }
     fn look_ahead(&self, amount: usize) -> String {
-        let borned = min(amount, self.script.src().len() - self.slice[1]);
+        let borned = min(amount, self.script.chars().len() - self.slice[1]);
 
-        self.script.src()[self.slice[1]..(self.slice[1] + borned)].to_string()
+        LangScriptSlice::new(self.script, [self.slice[1], self.slice[1] + borned])
+            .expect("valid slice indexes")
+            .content()
     }
 
     fn make(&self, token: LangToken) -> Result<ScriptToken<'script>, ScriptError> {
@@ -77,11 +84,11 @@ impl<'script> LangLexer<'script> {
     }
 
     fn map_for_digit(&mut self) -> Option<LangToken> {
-        let dump = self.dump();
-
-        if dump.len() != 1 {
+        if self.len() != 1 {
             return None;
         }
+
+        let dump = self.dump();
 
         let mut is_float = matches!(dump.as_str(), ".");
         let mut must_exist = is_float;
@@ -140,11 +147,11 @@ impl<'script> LangLexer<'script> {
     }
 
     fn map_for_word(&mut self) -> Option<LangToken> {
-        let dump = self.dump();
-
-        if dump.len() != 1 {
+        if self.len() != 1 {
             return None;
         }
+
+        let dump = self.dump();
 
         if !is_in_range(&dump.chars().next().unwrap(), WORD_BASE) {
             return None;
@@ -183,17 +190,17 @@ impl<'script> LangLexer<'script> {
     }
 
     fn map(&mut self, last_token: Option<LangToken>) -> Option<LangToken> {
-        let value = self.dump();
+        let dump = self.dump();
 
         // 2 literals cannot be followed
         let build_literal = self.literal.is_inside()
-            && !matches!(value.as_str(), STRING_TOGGLER | STRING_CHAR_TOGGLER)
+            && !matches!(dump.as_str(), STRING_TOGGLER | STRING_CHAR_TOGGLER)
             && last_token
                 .as_ref()
                 .is_none_or(|t| !matches!(t, LangToken::Literal));
 
         if build_literal {
-            let max = self.script.src().len();
+            let max = self.script.chars().len();
 
             loop {
                 match self.look_ahead(1).as_str() {
@@ -229,8 +236,8 @@ impl<'script> LangLexer<'script> {
             return Some(LangToken::Literal);
         }
 
-        if value.trim().is_empty() {
-            if !value.is_empty() {
+        if dump.trim().is_empty() {
+            if !dump.is_empty() {
                 // Blank character
                 self.retreive();
             }
@@ -238,7 +245,7 @@ impl<'script> LangLexer<'script> {
             return None;
         }
 
-        let exact: Option<LangToken> = match value.as_str() {
+        let exact: Option<LangToken> = match dump.as_str() {
             "!" => Some(LangToken::Negation),
             ":" => {
                 let is_const = self.look_ahead(1) == ":";
@@ -290,7 +297,7 @@ impl<'script> LangLexer<'script> {
                     self.blocks.current_mut().sub_assign(1);
                 } else if self.literal.is_recurcively_outside() {
                     self.blocks.down();
-                    self.literal.quit_outside();
+                    self.literal.leave_outside();
                     return Some(LangToken::StrTemplateEnd);
                 }
 
@@ -313,12 +320,12 @@ impl<'script> LangLexer<'script> {
             }
             STRING_TOGGLER | STRING_CHAR_TOGGLER => {
                 if self.literal.is_inside() {
-                    self.literal.quit_inside();
+                    self.literal.exit_inside();
                 } else {
-                    self.literal.go_inside();
+                    self.literal.enter_inside();
                 }
 
-                Some(if value == "'" {
+                Some(if dump == STRING_TOGGLER {
                     LangToken::StringToggle
                 } else {
                     LangToken::CharToggler
@@ -327,7 +334,7 @@ impl<'script> LangLexer<'script> {
             ";" => Some(LangToken::Eoi),
             "|" => {
                 let end_by = if self.look_ahead(1) == "|" { '\n' } else { '|' };
-                let max = self.script.src().len();
+                let max = self.script.content().len();
                 self.increase();
 
                 while !(self.dump().ends_with(end_by) || self.slice[1] >= max) {
@@ -361,7 +368,7 @@ impl<'script> LangLexer<'script> {
             return exact;
         };
 
-        if value.len() == 1 {
+        if dump.chars().count() == 1 {
             let mapped = self.map_for_digit().or_else(|| self.map_for_word());
             if mapped.is_some() {
                 return mapped;
@@ -374,7 +381,7 @@ impl<'script> LangLexer<'script> {
     pub fn lexify(&mut self) -> Vec<ScriptToken<'script>> {
         self.reset();
         let mut result: Vec<ScriptToken<'script>> = vec![];
-        let max = self.script.src().len();
+        let max = self.script.chars().len();
 
         while self.slice[0] < max && self.slice[1] <= max {
             if let Some(token) = self.map(result.iter().last().map(|t| t.token.clone())) {

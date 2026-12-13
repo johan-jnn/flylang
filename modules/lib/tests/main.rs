@@ -39,7 +39,7 @@ mod tests {
                 token.loc.line_indexes()[0],
                 token.loc.lines()[1] + 1,
                 token.loc.line_indexes()[1],
-                token.loc.src()
+                token.loc.content()
             );
         }
     }
