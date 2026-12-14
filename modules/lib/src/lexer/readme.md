@@ -24,12 +24,12 @@ for t in &tokens {
 
 ## Files
 
-| File                 | Content                                                                                   |
-| -------------------- | ----------------------------------------------------------------------------------------- |
-| `lexer.rs`           | `LangLexer`: the lexing state machine and its `lexify()` entry point.                     |
+| File                 | Content                                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `lexer.rs`           | `LangLexer`: the lexing state machine and its `lexify()` entry point.                                          |
 | `tokens.rs`          | `LangToken` (token kinds), its helpers (`is_operation`, `is_number`, `has_properties`, ...) and `ScriptToken`. |
-| `chars_ranges.rs`    | Unicode code point ranges (digits, word characters) and the `is_in_range` helper.         |
-| `chars_sequences.rs` | Fixed character sequences: string togglers and the string template opener `&(`.          |
+| `chars_ranges.rs`    | Unicode code point ranges (digits, word characters) and the `is_in_range` helper.                              |
+| `chars_sequences.rs` | Fixed character sequences: string togglers and the string template opener `&(`.                                |
 
 ## How it works
 
@@ -58,40 +58,41 @@ When `lexify()` returns, `start` must equal the source length. If it doesn't, th
 
 ### Whitespace and comments
 
-Whitespace is skipped. Comments are skipped too and produce no tokens:
+Whitespace (any Unicode whitespace character) is skipped, a whole run at a time. Comments are skipped too and produce no tokens:
 
-| Syntax         | Meaning                                         |
-| -------------- | ----------------------------------------------- |
-| `\| ... \|`    | Block comment, ends at the next `\|`.           |
-| `\|\| ...`     | Line comment, ends at the end of the line.      |
+| Syntax      | Meaning                                    |
+| ----------- | ------------------------------------------ |
+| `\| ... \|` | Block comment, ends at the next `\|`.      |
+| `\|\| ...`  | Line comment, ends at the end of the line. |
 
 ### Symbols
 
-| Source  | Token                                                                                      |
-| ------- | ------------------------------------------------------------------------------------------ |
-| `:`     | `VarDeclaration(false)`                                                                    |
-| `::`    | `VarDeclaration(true)` (constant)                                                          |
-| `=`     | `Equal`                                                                                    |
-| `<` `<=`| `Lower`, `LowerEqual`                                                                      |
-| `>` `>=`| `Higher`, `HigherEqual`                                                                    |
-| `!`     | `Negation`                                                                                 |
-| `&`     | `And`, or `StrTemplateBegin` when `&(` appears inside a string                             |
-| `?`     | `Or`                                                                                       |
-| `~`     | `Xor`                                                                                      |
-| `+`     | `Plus`                                                                                     |
-| `-`     | `Minus`                                                                                    |
-| `*`     | `Multiply`                                                                                 |
-| `**`    | `Power`                                                                                    |
-| `/`     | `Divide`                                                                                   |
-| `//`    | `EuclDivide`                                                                               |
-| `{` `}` | `ObjectOpen`, `ObjectClose`                                                                |
-| `(`     | `BlockOpen`                                                                                |
-| `)`     | `BlockClose`, or `StrTemplateEnd` / `ModifierEnd` when it closes a template or a modifier  |
-| `#(`    | `ModifierBegin` (see [Modifiers](#modifiers))                                              |
-| `,`     | `ArgSeparator`                                                                             |
-| `.`     | `PropAccess`, or the start of a float (see [Numbers](#numbers))                            |
-| `;`     | `Eoi` (End Of Instruction)                                                                 |
-| `@name` | `Scope` (one token covering `@` and the word)                                              |
+| Source   | Token                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------ |
+| `:`      | `VarDeclaration(false)`                                                                    |
+| `::`     | `VarDeclaration(true)` (constant)                                                          |
+| `=`      | `Equal`                                                                                    |
+| `<` `<=` | `Lower(false)`, `Lower(true)` (`true` means "or equal")                                    |
+| `>` `>=` | `Higher(false)`, `Higher(true)` (`true` means "or equal")                                  |
+| `!`      | `Negation`                                                                                 |
+| `&`      | `And`, or `StrTemplateBegin` when `&(` appears inside a string                             |
+| `?`      | `Or`                                                                                       |
+| `~`      | `Xor`                                                                                      |
+| `+`      | `Plus`                                                                                     |
+| `-`      | `Minus`                                                                                    |
+| `*`      | `Multiply`                                                                                 |
+| `**`     | `Power`                                                                                    |
+| `/`      | `Divide`                                                                                   |
+| `//`     | `EuclDivide`                                                                               |
+| `%`      | `Modulo`                                                                                   |
+| `{` `}`  | `ObjectOpen`, `ObjectClose`                                                                |
+| `(`      | `BlockOpen`                                                                                |
+| `)`      | `BlockClose`, or `StrTemplateEnd` / `ModifierEnd` when it closes a template or a modifier  |
+| `#(`     | `ModifierBegin` (see [Modifiers](#modifiers))                                              |
+| `,`      | `ArgSeparator`                                                                             |
+| `.`      | `PropAccess`, or the start of a float (see [Numbers](#numbers))                            |
+| `;`      | `Eoi` (End Of Instruction)                                                                 |
+| `@name`  | `Scope` (one token covering `@` and the word). A `@` not followed by a word is `Unmapped`. |
 
 ### Words and keywords
 
@@ -116,7 +117,15 @@ These words become keywords:
 | `pass`   | `Pass`   |
 | `stop`   | `Stop`   |
 
-Any other word becomes `Word`.
+These words become values:
+
+| Word          | Token   |
+| ------------- | ------- |
+| `true`, `yes` | `True`  |
+| `false`, `no` | `False` |
+| `nil`         | `Nil`   |
+
+Any other word becomes `Word`. A keyword or a value must match the whole word: `trueish` and `yesno` are `Word`.
 
 ### Numbers
 
@@ -158,7 +167,7 @@ A `#` that isn't followed by `(` becomes `Unmapped`.
 
 ### Unmapped
 
-Anything else becomes `Unmapped`, for example `$`, a lone `#` or `1.`.
+Anything else becomes `Unmapped`, for example `$`, a lone `#`, a lone `@` or `1.`.
 
 ## Tests
 
