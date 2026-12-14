@@ -197,7 +197,48 @@ impl<'script> LangLexer<'script> {
             "until" => Some(LangToken::Until),
             "each" => Some(LangToken::Each),
 
+            "true" | "yes" => Some(LangToken::True),
+            "false" | "no" => Some(LangToken::False),
+            "nil" => Some(LangToken::Nil),
+
             _ => Some(LangToken::Word),
+        }
+    }
+
+    fn map_for_literal(&mut self) -> Option<LangToken> {
+        let max = self.script.chars().len();
+
+        loop {
+            match self.look_ahead(1).as_str() {
+                "" | STRING_TOGGLER | STRING_CHAR_TOGGLER => {
+                    break;
+                }
+                "\\" => {
+                    self.increase();
+                    if !self.look_ahead(1).is_empty() {
+                        self.increase();
+                    }
+
+                    continue;
+                }
+                _ => {}
+            };
+
+            if matches!(self.look_ahead(2).as_str(), STRING_TEMPLATE_OPENNER) {
+                break;
+            }
+
+            self.increase();
+
+            if self.slice[1] >= max {
+                break;
+            }
+        }
+
+        if self.dump().is_empty() {
+            None
+        } else {
+            Some(LangToken::Literal)
         }
     }
 
@@ -205,7 +246,7 @@ impl<'script> LangLexer<'script> {
         let dump = self.dump();
 
         // 2 literals cannot be followed
-        let build_literal = self.literal.is_inside()
+        let map_literal = self.literal.is_inside()
             && !matches!(dump.as_str(), STRING_TOGGLER | STRING_CHAR_TOGGLER)
             && !matches!(
                 (dump.clone() + &self.look_ahead(1)).as_str(),
@@ -215,48 +256,24 @@ impl<'script> LangLexer<'script> {
                 .as_ref()
                 .is_none_or(|t| !matches!(t, LangToken::Literal));
 
-        if build_literal {
-            let max = self.script.chars().len();
-
-            loop {
-                match self.look_ahead(1).as_str() {
-                    "" | STRING_TOGGLER | STRING_CHAR_TOGGLER => {
-                        break;
-                    }
-                    "\\" => {
-                        self.increase();
-                        if !self.look_ahead(1).is_empty() {
-                            self.increase();
-                        }
-
-                        continue;
-                    }
-                    _ => {}
-                };
-
-                if matches!(self.look_ahead(2).as_str(), STRING_TEMPLATE_OPENNER) {
-                    break;
-                }
-
-                self.increase();
-
-                if self.slice[1] >= max {
-                    break;
-                }
-            }
-
-            if self.dump().is_empty() {
-                return None;
-            }
-
-            return Some(LangToken::Literal);
+        if map_literal {
+            return self.map_for_literal();
         }
 
-        if dump.trim().is_empty() {
-            if !dump.is_empty() {
-                // Blank character
-                self.retreive();
+        if self.len() == 0 {
+            return None;
+        }
+
+        if self.len() == 1 && dump.chars().next().unwrap().is_whitespace() {
+            // Increase the slice till the end of the script or the next non-blank token
+            let limit = self.script.chars().len();
+            let mut spaces = self.slice[1];
+
+            while spaces < limit && self.script.chars()[spaces].is_ascii_whitespace() {
+                spaces += 1;
             }
+
+            self.slice = [spaces, spaces];
 
             return None;
         }
@@ -287,17 +304,17 @@ impl<'script> LangLexer<'script> {
             "<" => {
                 if self.look_ahead(1) == "=" {
                     self.increase();
-                    Some(LangToken::LowerEqual)
+                    Some(LangToken::Lower(true))
                 } else {
-                    Some(LangToken::Lower)
+                    Some(LangToken::Lower(false))
                 }
             }
             ">" => {
                 if self.look_ahead(1) == "=" {
                     self.increase();
-                    Some(LangToken::HigherEqual)
+                    Some(LangToken::Higher(true))
                 } else {
-                    Some(LangToken::Higher)
+                    Some(LangToken::Higher(false))
                 }
             }
             "&" => {
@@ -321,6 +338,7 @@ impl<'script> LangLexer<'script> {
                     Some(LangToken::Multiply)
                 }
             }
+            "%" => Some(LangToken::Modulo),
             "~" => Some(LangToken::Xor),
             "/" => {
                 if self.look_ahead(1) == "/" {
@@ -392,7 +410,12 @@ impl<'script> LangLexer<'script> {
                 return None;
             }
             "@" => {
-                if self.look_ahead(2).len() == 2 {
+                /*
+                    This is a bit special :
+                    We check if the next token is a word, and if so we merge the "@" and the word as "Scope".
+                    If it's not, we simply revert back to the current slice position and it will probably be lexified as "Unmapped".
+                */
+                if self.look_ahead(1).len() == 1 {
                     let slice_dump = self.slice.clone();
                     self.forward();
 

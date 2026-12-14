@@ -3,8 +3,12 @@ use crate::utils::script::slice::LangScriptSlice;
 #[derive(Debug, Clone)]
 pub enum LangToken {
     Word,
+    True,
+    False,
+    Nil,
 
     Fn,
+    /// `true` if is a constant definition
     VarDeclaration(bool),
     Cs,
     If,
@@ -29,10 +33,10 @@ pub enum LangToken {
     Negation,
 
     Equal,
-    Lower,
-    LowerEqual,
-    Higher,
-    HigherEqual,
+    /// `true` if is lower or equal
+    Lower(bool),
+    /// `true` if is higher or equal
+    Higher(bool),
 
     While,
     Until,
@@ -50,8 +54,9 @@ pub enum LangToken {
     Minus,
     Multiply,
     Divide,
-    EuclDivide,
     Power,
+    Modulo,
+    EuclDivide,
 
     And,
     Or,
@@ -78,8 +83,8 @@ impl LangToken {
                 | LangToken::Xor
                 | LangToken::Or
                 | LangToken::Equal
-                | LangToken::Lower
-                | LangToken::Higher
+                | LangToken::Lower(_)
+                | LangToken::Higher(_)
                 | LangToken::Negation
         )
     }
@@ -91,6 +96,7 @@ impl LangToken {
                 | LangToken::Power
                 | LangToken::Multiply
                 | LangToken::Divide
+                | LangToken::Modulo
                 | LangToken::EuclDivide
         )
     }
