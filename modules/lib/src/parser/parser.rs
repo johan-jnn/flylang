@@ -1,10 +1,10 @@
 use crate::{
-    ast::modules::{module::LangModule, repository::ModuleRepository},
-    lexer::tokens::wrappers::TokenizedScript,
-    parser::nodes::{
-        interfaces::{factory::LangNodeParserFactory, parser::LangNodeParser},
-        node::LangNode,
+    ast::{
+        EntrypointNode,
+        modules::{module::LangModule, repository::ModuleRepository},
     },
+    lexer::tokens::wrappers::TokenizedScript,
+    parser::parsable::LangParsable,
 };
 
 pub struct LangParser<'process, 'script> {
@@ -27,8 +27,6 @@ impl<'repository, 'script> LangParser<'repository, 'script> {
         self.modules
     }
 
-    fn place(node: LangNode, into: &mut LangModule) {}
-
     pub fn parse(&mut self) -> LangModule<'script, '_> {
         let mut module = LangModule {
             script: self.source.script,
@@ -38,16 +36,11 @@ impl<'repository, 'script> LangParser<'repository, 'script> {
         };
 
         loop {
-            if let Some(parser) = LangNode::search(self) {
-                let parsed = parser.parse(self);
-
-                match parsed {
-                    Ok(node) => Self::place(node, &mut module),
-                    Err(err) => err.raise(),
-                };
-            } else {
-                break;
-            }
+            let parsed = EntrypointNode::parse(self);
+            match parsed {
+                Ok(node) => module.place(node),
+                Err(err) => err.raise(),
+            };
         }
 
         module

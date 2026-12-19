@@ -1,3 +1,5 @@
+use crate::ast::statements::Statement;
+
 #[cfg(feature = "ast")]
 pub mod modules;
 
@@ -13,3 +15,5 @@ pub mod literals;
 pub mod operations;
 #[cfg(feature = "ast")]
 pub mod statements;
+
+pub type EntrypointNode = Statement;
