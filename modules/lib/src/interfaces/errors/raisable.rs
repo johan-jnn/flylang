@@ -4,9 +4,8 @@ use crate::utils::script::slice::LangScriptSlice;
 
 pub trait LangRaisable<'script> {
     fn slice(&self) -> &LangScriptSlice<'script>;
+    fn name(&self) -> &str;
     fn code(&self) -> i32;
-
-    fn name() -> &'static str;
 
     fn description(&self) -> Option<String> {
         None
@@ -19,7 +18,7 @@ pub trait LangRaisable<'script> {
     fn print(&self) {
         println!(
             "Error : {}",
-            self.description().unwrap_or(Self::name().to_string())
+            self.description().unwrap_or(self.name().to_string())
         );
 
         if let Some(details) = self.details() {

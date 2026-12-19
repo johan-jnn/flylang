@@ -2,7 +2,10 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 use config::config::LangConfiguration;
 
-use crate::{ast::modules::module::LangModule, utils::script::vendors::LangScriptVendor};
+use crate::{
+    ast::modules::module::LangModule,
+    utils::script::{script::LangScript, vendors::LangScriptVendor},
+};
 
 mod resolver;
 
@@ -18,11 +21,11 @@ impl ModuleSignature {
         resolver::SignatureResolver::new_orphean(signature, using).resolve()
     }
     pub fn resolve_from(
-        module: &LangModule,
+        script: &dyn LangScript,
         signature: String,
         using: LangConfiguration,
     ) -> Option<Self> {
-        resolver::SignatureResolver::new_from(module, signature, using).resolve()
+        resolver::SignatureResolver::new_from(script, signature, using).resolve()
     }
 }
 

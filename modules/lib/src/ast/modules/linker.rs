@@ -1,12 +1,12 @@
 use crate::{
-    ast::{leaf::LangAstLeaf, modules::module::LangModule},
+    ast::{interfaces::node::LangAstNode, modules::module::LangModule},
     utils::script::slice::LangScriptSlice,
 };
 
-pub struct LangModuleLinker<'module, 'needs, AstLeaf: LangAstLeaf> {
+pub struct LangModuleLinker<'module, 'needs, Node: LangAstNode> {
     pub module: &'module LangModule<'module, 'needs>,
     pub slice: LangScriptSlice<'module>,
-    pub leaf: AstLeaf,
+    pub leaf: Node,
 }
 
-impl<'module, 'needs, AstLeaf: LangAstLeaf> LangModuleLinker<'module, 'needs, AstLeaf> {}
+impl<'module, 'needs, Node: LangAstNode> LangModuleLinker<'module, 'needs, Node> {}

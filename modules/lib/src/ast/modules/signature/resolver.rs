@@ -4,26 +4,26 @@ use config::config::LangConfiguration;
 
 use crate::{
     ast::modules::{module::LangModule, signature::ModuleSignature},
-    utils::script::vendors::LangScriptVendor,
+    utils::script::{script::LangScript, vendors::LangScriptVendor},
 };
 
-pub struct SignatureResolver<'module> {
+pub struct SignatureResolver<'script> {
     signature: String,
     config: LangConfiguration,
-    /// The eventual module the signature should be resolved from.
+    /// The eventual script the signature should be resolved from.
     ///
     /// The goal of this is to be able to have relative imports.
     /// If it is `None` or the path cannot be resolved, then we use the
     /// value of the current `pwd`.
     /// And if we cannot use the `pwd`, we start from the root of the file system.
-    from: Option<&'module LangModule<'module, 'module>>,
+    from: Option<&'script dyn LangScript>,
 }
 
-impl<'module> SignatureResolver<'module> {
+impl<'script> SignatureResolver<'script> {
     /* #region Constructors */
     pub fn new(
         signature: String,
-        from: Option<&'module LangModule>,
+        from: Option<&'script dyn LangScript>,
         config: LangConfiguration,
     ) -> Self {
         Self {
@@ -36,7 +36,7 @@ impl<'module> SignatureResolver<'module> {
         Self::new(signature, None, config)
     }
     pub fn new_from(
-        module: &'module LangModule<'module, 'module>,
+        module: &'script dyn LangScript,
         signature: String,
         config: LangConfiguration,
     ) -> Self {
@@ -45,8 +45,8 @@ impl<'module> SignatureResolver<'module> {
     /* #endregion */
 
     fn from(&self) -> PathBuf {
-        if let Some(module) = self.from
-            && let LangScriptVendor::File(file) = module.script.vendor()
+        if let Some(script) = self.from
+            && let LangScriptVendor::File(file) = script.vendor()
         {
             return file.path.clone();
         }
