@@ -12,4 +12,4 @@ pub enum Literal {
     Word(Box<Word>),
 }
 
-impl LangAstNode for Literal {}
+impl LangAstNode<'_> for Literal {}

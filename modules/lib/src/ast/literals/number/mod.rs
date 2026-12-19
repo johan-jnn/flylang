@@ -1,9 +1,6 @@
 use crate::ast::interfaces::node::LangAstNode;
-use crate::ast::modules::localizable::ModuleLocation;
 
 #[derive(Debug, Clone)]
-pub struct Number {
-    pub loc: ModuleLocation,
-}
+pub struct Number {}
 
-impl LangAstNode for Number {}
+impl LangAstNode<'_> for Number {}

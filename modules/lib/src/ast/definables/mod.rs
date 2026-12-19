@@ -12,4 +12,4 @@ pub enum Definable {
     Class(Class),
 }
 
-impl LangAstNode for Definable {}
+impl LangAstNode<'_> for Definable {}

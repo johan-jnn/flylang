@@ -8,4 +8,4 @@ pub enum Expression {
     Literal(Box<Literal>),
 }
 
-impl LangAstNode for Expression {}
+impl LangAstNode<'_> for Expression {}

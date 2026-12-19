@@ -1,13 +1,10 @@
+use crate::ast::expressions::Expression;
 use crate::ast::interfaces::node::LangAstNode;
-use crate::ast::{
-    expressions::Expression,
-    modules::localizable::{ModuleLocalized, ModuleLocation},
-};
 
 #[derive(Debug, Clone)]
 pub enum StringPart {
-    Raw(ModuleLocation),
-    Expression(ModuleLocalized<Expression>),
+    Raw(),
+    Expression(Expression),
 }
 
-impl LangAstNode for StringPart {}
+impl LangAstNode<'_> for StringPart {}

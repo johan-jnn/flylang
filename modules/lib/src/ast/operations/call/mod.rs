@@ -1,15 +1,10 @@
+use crate::ast::expressions::Expression;
 use crate::ast::interfaces::node::LangAstNode;
-use crate::ast::{
-    expressions::Expression,
-    modules::localizable::{ModuleLocalized, ModuleLocation},
-};
 
 #[derive(Debug, Clone)]
 pub struct Call {
-    pub function: ModuleLocalized<Expression>,
-    pub arguments: Vec<ModuleLocalized<Expression>>,
-
-    pub loc: ModuleLocation,
+    pub function: Expression,
+    pub arguments: Vec<Expression>,
 }
 
-impl LangAstNode for Call {}
+impl LangAstNode<'_> for Call {}

@@ -14,4 +14,4 @@ pub enum TestOperations {
     GreaterEq,
 }
 
-impl LangAstNode for TestOperations {}
+impl LangAstNode<'_> for TestOperations {}

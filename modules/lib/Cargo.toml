@@ -9,6 +9,6 @@ config = {path = "../config"}
 [features]
 default=["lexer", "parser"]
 tokens=[]
-ast=["tokens"]
+ast=[]
 lexer=["tokens"]
 parser=["ast", "lexer"]

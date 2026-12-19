@@ -1,12 +1,11 @@
 use crate::ast::interfaces::node::LangAstNode;
-use crate::ast::{literals::string::part::StringPart, modules::localizable::ModuleLocation};
+use crate::ast::literals::string::part::StringPart;
 
 pub mod part;
 
 #[derive(Debug, Clone)]
 pub struct String {
     pub parts: Vec<StringPart>,
-    pub loc: ModuleLocation,
 }
 
-impl LangAstNode for String {}
+impl LangAstNode<'_> for String {}

@@ -1,27 +1,13 @@
-use std::mem::take;
-
 use crate::{
     ast::{
         EntrypointNode,
-        definables::{Definable, function::Function},
+        definables::Definable,
         expressions::Expression,
-        modules::{
-            export::Export, exported::Exported, import::Import, imported::Imported,
-            localizable::ModuleLocalized, signature::ModuleSignature,
-        },
+        modules::{export::Export, import::Import, signature::ModuleSignature},
         statements::Statement::ResultOf,
     },
     utils::script::script::LangScript,
 };
-
-#[derive(Debug, Clone)]
-pub struct Module {
-    pub content: String,
-    pub exports: Vec<Exported>,
-    pub imports: Vec<ModuleLocalized<Imported>>,
-    pub defines: Vec<Definable>,
-    pub main: Option<Function>,
-}
 
 #[derive(Debug, Clone)]
 pub struct LangModule<'this: 'others, 'others> {
@@ -36,6 +22,7 @@ impl LangModule<'_, '_> {
         ModuleSignature::from(self)
     }
 
+    #[cfg(feature = "parser")]
     pub fn place(&mut self, node: EntrypointNode) {
         let mut definable: Option<Definable> = None;
         if let ResultOf(expr) = node

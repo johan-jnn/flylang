@@ -18,4 +18,4 @@ pub enum Operation {
     Ternary(Box<TernaryTest>),
 }
 
-impl LangAstNode for Operation {}
+impl LangAstNode<'_> for Operation {}

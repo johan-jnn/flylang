@@ -1,19 +1,16 @@
-use crate::ast::interfaces::node::LangAstNode;
-use crate::ast::{
-    definables::{class::visibility_modifier::Visibility, function::Function, variable::Variable},
-    modules::localizable::{ModuleLocalized, ModuleLocation},
+use crate::ast::definables::{
+    class::visibility_modifier::Visibility, function::Function, variable::Variable,
 };
+use crate::ast::interfaces::node::LangAstNode;
 
 pub mod visibility_modifier;
 
 #[derive(Debug, Clone)]
 pub struct Class {
-    pub name: Option<ModuleLocalized<String>>,
-    pub attributes: Vec<ModuleLocalized<Visibility<Variable>>>,
-    pub methods: Vec<ModuleLocalized<Visibility<Function>>>,
-    pub constructor: ModuleLocalized<Function>,
-
-    pub loc: ModuleLocation,
+    pub name: Option<String>,
+    pub attributes: Vec<Visibility<Variable>>,
+    pub methods: Vec<Visibility<Function>>,
+    pub constructor: Function,
 }
 
-impl LangAstNode for Class {}
+impl LangAstNode<'_> for Class {}

@@ -31,7 +31,13 @@ impl ModuleSignature {
 
 impl From<&LangModule<'_, '_>> for ModuleSignature {
     fn from(module: &LangModule) -> Self {
-        let signature = match module.script.vendor() {
+        Self::from(&module.script.vendor())
+    }
+}
+
+impl From<&LangScriptVendor<'_>> for ModuleSignature {
+    fn from(vendor: &LangScriptVendor<'_>) -> Self {
+        let signature = match vendor {
             LangScriptVendor::BuiltIn(builtin) => format!("builtin:{}", builtin.name),
             LangScriptVendor::File(file) => {
                 format!("file:{}", file.path.to_str().unwrap_or("<unknown_path>"))

@@ -1,10 +1,16 @@
-use std::{env::current_dir, path::PathBuf};
+use std::{
+    env::current_dir,
+    path::{Component::RootDir, Path, PathBuf},
+};
 
 use config::config::LangConfiguration;
 
 use crate::{
-    ast::modules::{module::LangModule, signature::ModuleSignature},
-    utils::script::{script::LangScript, vendors::LangScriptVendor},
+    ast::modules::signature::ModuleSignature,
+    utils::script::{
+        script::LangScript,
+        vendors::{LangScriptVendor, builtin::BuiltinLangScript, file::FileLangScript},
+    },
 };
 
 #[derive(Debug, Clone)]
@@ -46,16 +52,45 @@ impl<'script> SignatureResolver<'script> {
     /* #endregion */
 
     fn from(&self) -> PathBuf {
-        if let Some(script) = self.from
-            && let LangScriptVendor::File(file) = script.vendor()
-        {
-            return file.path.clone();
-        }
+        if self.signature.starts_with(".") {
+            if let Some(script) = self.from
+                && let LangScriptVendor::File(file) = script.vendor()
+            {
+                return file.path.clone();
+            }
 
-        current_dir().unwrap_or(PathBuf::from("/"))
+            current_dir().unwrap_or(PathBuf::from("/"))
+        } else if self.signature.starts_with("/") {
+            PathBuf::from(RootDir.as_os_str())
+        } else {
+            unimplemented!("The module importation system has not been done yet.")
+        }
     }
 
     pub fn resolve(&self) -> Option<ModuleSignature> {
-        None
+        if self.signature.is_empty() {
+            return None;
+        }
+
+        let package = Path::new(&self.signature);
+        let mut root: PathBuf = self.from();
+        root.push(package);
+
+        let signature: ModuleSignature = if root.exists() {
+            let main = root.with_file_name("main").with_extension("fly");
+
+            if !main.exists() {
+                panic!("No 'main.fly' file found in {}", root.to_string_lossy());
+            }
+
+            let file =
+                FileLangScript::new(main.to_str().expect("Unable to build a valid ").to_string());
+            ModuleSignature::from(&file.vendor())
+        } else {
+            let builtin = BuiltinLangScript::new(self.signature.clone());
+            ModuleSignature::from(&builtin.vendor())
+        };
+
+        Some(signature)
     }
 }

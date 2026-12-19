@@ -16,4 +16,5 @@ pub mod operations;
 #[cfg(feature = "ast")]
 pub mod statements;
 
+#[cfg(feature = "parser")]
 pub type EntrypointNode = Statement;

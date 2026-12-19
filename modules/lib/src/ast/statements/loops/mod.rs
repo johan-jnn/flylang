@@ -1,15 +1,13 @@
 use crate::ast::interfaces::node::LangAstNode;
-use crate::ast::{
-    expressions::Expression, modules::localizable::ModuleLocalized, statements::Statement,
-};
+use crate::ast::{expressions::Expression, statements::Statement};
 
 #[derive(Debug, Clone)]
 pub struct Loop {
-    pub initializer: ModuleLocalized<Expression>,
-    pub incrementor: ModuleLocalized<Expression>,
-    pub breaker: ModuleLocalized<Expression>,
+    pub initializer: Expression,
+    pub incrementor: Expression,
+    pub breaker: Expression,
 
-    pub body: Vec<ModuleLocalized<Statement>>,
+    pub body: Vec<Statement>,
 }
 
-impl LangAstNode for Loop {}
+impl LangAstNode<'_> for Loop {}

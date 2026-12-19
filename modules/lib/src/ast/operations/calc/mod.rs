@@ -1,15 +1,12 @@
 use crate::ast::interfaces::node::LangAstNode;
-use crate::ast::{
-    expressions::Expression, modules::localizable::ModuleLocalized,
-    operations::calc::operations::CalcOperations,
-};
+use crate::ast::{expressions::Expression, operations::calc::operations::CalcOperations};
 
 pub mod operations;
 
 #[derive(Debug, Clone)]
 pub struct Calc {
-    operands: [ModuleLocalized<Expression>; 2],
-    operation: ModuleLocalized<CalcOperations>,
+    operands: [Expression; 2],
+    operation: CalcOperations,
 }
 
-impl LangAstNode for Calc {}
+impl LangAstNode<'_> for Calc {}

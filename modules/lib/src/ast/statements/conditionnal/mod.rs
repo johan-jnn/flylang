@@ -1,18 +1,12 @@
 use crate::ast::interfaces::node::LangAstNode;
-use crate::ast::{
-    expressions::Expression,
-    modules::localizable::{ModuleLocalized, ModuleLocation},
-    statements::Statement,
-};
+use crate::ast::{expressions::Expression, statements::Statement};
 
 #[derive(Debug, Clone)]
 pub struct Conditionnal {
-    pub test: ModuleLocalized<Expression>,
+    pub test: Expression,
 
-    pub positive: Vec<ModuleLocalized<Statement>>,
-    pub negative: Vec<ModuleLocalized<Statement>>,
-
-    pub loc: ModuleLocation,
+    pub positive: Vec<Statement>,
+    pub negative: Vec<Statement>,
 }
 
-impl LangAstNode for Conditionnal {}
+impl LangAstNode<'_> for Conditionnal {}

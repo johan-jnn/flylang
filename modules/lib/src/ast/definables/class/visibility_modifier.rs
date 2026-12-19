@@ -13,5 +13,5 @@ pub struct Visibility<V> {
     pub element: V,
 }
 
-impl LangAstNode for ClassItemVisibility {}
-impl<V: LangAstNode> LangAstNode for Visibility<V> {}
+impl LangAstNode<'_> for ClassItemVisibility {}
+impl<'item, V: LangAstNode<'item>> LangAstNode<'item> for Visibility<V> {}

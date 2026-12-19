@@ -28,4 +28,4 @@ impl LangParsable for Statement {
     }
 }
 
-impl LangAstNode for Statement {}
+impl LangAstNode<'_> for Statement {}

@@ -1,3 +1,5 @@
 use std::fmt::Debug;
 
-pub trait LangAstNode: Debug + Clone {}
+pub trait LangAstNode<'module>: Debug + Clone {
+    
+}

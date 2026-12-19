@@ -18,4 +18,4 @@ pub enum CalcOperations {
     BinShiftRight,
 }
 
-impl LangAstNode for CalcOperations {}
+impl LangAstNode<'_> for CalcOperations {}

@@ -4,10 +4,10 @@ use crate::{
 };
 
 #[derive(Debug, Clone)]
-pub struct LangModuleLinker<'module, 'needs, Node: LangAstNode> {
+pub struct LangModuleSourcer<'module, 'needs, Node: LangAstNode<'module>> {
     pub module: &'module LangModule<'module, 'needs>,
     pub slice: LangScriptSlice<'module>,
-    pub leaf: Node,
+    pub node: Node,
 }
 
-impl<'module, 'needs, Node: LangAstNode> LangModuleLinker<'module, 'needs, Node> {}
+impl<'module, 'needs, Node: LangAstNode<'module>> LangModuleSourcer<'module, 'needs, Node> {}
