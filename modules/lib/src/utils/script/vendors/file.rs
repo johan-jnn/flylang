@@ -5,10 +5,15 @@ use crate::utils::script::script::LangScript;
 #[derive(Debug, Clone)]
 pub struct FileLangScript {
     src: Option<Vec<char>>,
+    /// This must represent an absolute path to the file
     pub path: PathBuf,
 }
 
 impl LangScript for FileLangScript {
+    fn vendor(&self) -> super::LangScriptVendor<'_> {
+        super::LangScriptVendor::File(self)
+    }
+
     fn chars(&self) -> &Vec<char> {
         if let Some(content) = &self.src {
             return content;

@@ -25,9 +25,9 @@ mod tests {
         let script = script();
         let mut lexer = LangLexer::new(script.as_ref());
 
-        let tokens = lexer.lexify();
+        let tokenized = lexer.lexify();
 
-        for token in tokens {
+        for token in tokenized.tokens {
             println!(
                 "{:?} from {}:{} to {}:{} {:?}",
                 token.token,

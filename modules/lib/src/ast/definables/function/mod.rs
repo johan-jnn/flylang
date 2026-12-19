@@ -1,6 +1,6 @@
 use crate::ast::{
     expressions::Expression,
-    utils::localizable::{ModuleLocalized, ModuleLocation},
+    modules::localizable::{ModuleLocalized, ModuleLocation},
 };
 
 mod r#impl;

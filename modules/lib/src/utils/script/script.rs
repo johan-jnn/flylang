@@ -6,10 +6,11 @@ use std::{
     },
 };
 
-use crate::utils::script::slice::LangScriptSlice;
+use crate::utils::script::{slice::LangScriptSlice, vendors::LangScriptVendor};
 
 pub trait LangScript: Debug {
     fn chars(&self) -> &Vec<char>;
+    fn vendor(&self) -> LangScriptVendor<'_>;
 
     fn content(&self) -> String {
         self.chars().iter().collect()

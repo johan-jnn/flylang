@@ -1,6 +1,6 @@
 use crate::ast::{
     definables::{class::visibility_modifier::Visibility, function::Function, variable::Variable},
-    utils::localizable::{ModuleLocalized, ModuleLocation},
+    modules::localizable::{ModuleLocalized, ModuleLocation},
 };
 
 pub mod visibility_modifier;

@@ -1,5 +1,5 @@
 use crate::ast::{
-    expressions::Expression, statements::Statement, utils::localizable::ModuleLocalized,
+    expressions::Expression, modules::localizable::ModuleLocalized, statements::Statement,
 };
 
 pub struct Loop {

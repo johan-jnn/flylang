@@ -1,22 +1,15 @@
-use std::path::PathBuf;
+#[cfg(feature = "ast")]
+pub mod modules;
 
-use crate::ast::{
-    definables::{Definable, function::Function},
-    utils::{exported::Exported, imported::Imported, localizable::ModuleLocalized},
-};
-
+#[cfg(feature = "ast")]
 pub mod definables;
+#[cfg(feature = "ast")]
 pub mod expressions;
+#[cfg(feature = "ast")]
+pub mod leaf;
+#[cfg(feature = "ast")]
 pub mod literals;
+#[cfg(feature = "ast")]
 pub mod operations;
+#[cfg(feature = "ast")]
 pub mod statements;
-pub mod utils;
-
-pub struct Module {
-    path: Option<PathBuf>,
-    content: String,
-    exports: Vec<Exported>,
-    imports: Vec<ModuleLocalized<Imported>>,
-    defines: Vec<Definable>,
-    main: Option<Function>,
-}

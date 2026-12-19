@@ -1,13 +1,11 @@
-use std::{
-    cmp::min,
-    ops::{AddAssign, SubAssign},
-};
+use std::cmp::min;
 
 use crate::{
     lexer::{
         chars_ranges::{DIGITS, WORD_BASE, WORD_NOT_FIRST, is_in_range},
         chars_sequences::{STRING_CHAR_TOGGLER, STRING_TEMPLATE_OPENNER, STRING_TOGGLER},
-        tokens::{LangToken, ScriptToken},
+        tokens::tokens::LangToken,
+        tokens::wrappers::{ScriptToken, TokenizedScript},
     },
     utils::{
         script::{errors::ScriptError, script::LangScript, slice::LangScriptSlice},
@@ -448,20 +446,20 @@ impl<'script> LangLexer<'script> {
         Some(LangToken::Unmapped)
     }
 
-    pub fn lexify(&mut self) -> Vec<ScriptToken<'script>> {
+    pub fn lexify(&mut self) -> TokenizedScript<'script> {
         self.reset();
-        let mut result: Vec<ScriptToken<'script>> = vec![];
+        let mut tokens: Vec<ScriptToken<'script>> = vec![];
         let max = self.script.chars().len();
 
         while self.slice[0] < max && self.slice[1] <= max {
-            if let Some(token) = self.map(result.iter().last().map(|t| t.token.clone())) {
+            if let Some(token) = self.map(tokens.iter().last().map(|t| t.token.clone())) {
                 let built = self.make(token.clone());
 
                 if let Err(e) = built {
                     panic!("Unable to create token {:?}: {:?}.", token, e);
                 }
 
-                result.push(built.ok().unwrap());
+                tokens.push(built.ok().unwrap());
                 self.retreive();
             } else {
                 self.increase();
@@ -477,6 +475,9 @@ impl<'script> LangLexer<'script> {
             );
         }
 
-        result
+        TokenizedScript {
+            script: self.script,
+            tokens,
+        }
     }
 }

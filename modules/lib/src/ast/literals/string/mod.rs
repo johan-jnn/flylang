@@ -1,4 +1,4 @@
-use crate::ast::{literals::string::part::StringPart, utils::localizable::ModuleLocation};
+use crate::ast::{literals::string::part::StringPart, modules::localizable::ModuleLocation};
 
 pub mod part;
 

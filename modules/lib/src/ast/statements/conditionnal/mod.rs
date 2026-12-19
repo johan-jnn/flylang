@@ -1,7 +1,7 @@
 use crate::ast::{
     expressions::Expression,
+    modules::localizable::{ModuleLocalized, ModuleLocation},
     statements::Statement,
-    utils::localizable::{ModuleLocalized, ModuleLocation},
 };
 
 pub struct Conditionnal {

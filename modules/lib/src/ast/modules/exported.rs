@@ -1,4 +1,4 @@
-use crate::{ast::definables::Definable, ast::utils::localizable::ModuleLocalized};
+use crate::ast::{definables::Definable, modules::localizable::ModuleLocalized};
 
 pub struct Exported {
     value: Box<ModuleLocalized<Definable>>,

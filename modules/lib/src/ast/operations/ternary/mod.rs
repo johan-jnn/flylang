@@ -1,4 +1,4 @@
-use crate::ast::{expressions::Expression, utils::localizable::ModuleLocalized};
+use crate::ast::{expressions::Expression, modules::localizable::ModuleLocalized};
 
 pub struct TernaryTest {
     pub test: ModuleLocalized<Expression>,

@@ -1,4 +1,9 @@
-pub mod lexer;
+#[cfg(feature = "lexer")]
 pub mod chars_ranges;
-pub mod tokens;
+#[cfg(feature = "lexer")]
 pub mod chars_sequences;
+#[cfg(feature = "lexer")]
+pub mod lexer;
+
+#[cfg(feature = "tokens")]
+pub mod tokens;

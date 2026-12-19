@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use crate::ast::Module;
+use crate::ast::modules::module::Module;
 
 pub trait BelongsToModule {
     fn module(&self) -> &Module;

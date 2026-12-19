@@ -1,6 +1,6 @@
 use crate::ast::{
     expressions::Expression, operations::test::operations::TestOperations,
-    utils::localizable::ModuleLocalized,
+    modules::localizable::ModuleLocalized,
 };
 
 pub mod operations;

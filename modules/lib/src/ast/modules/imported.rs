@@ -1,7 +1,4 @@
-use crate::ast::{
-    Module,
-    utils::{exported::Exported, localizable::ModuleLocalized},
-};
+use crate::ast::modules::{exported::Exported, localizable::ModuleLocalized, module::Module};
 
 pub struct Imported {
     module: Box<ModuleLocalized<Module>>,

@@ -1,5 +1,3 @@
-use crate::utils::script::slice::LangScriptSlice;
-
 #[derive(Debug, Clone)]
 pub enum LangToken {
     Word,
@@ -112,10 +110,4 @@ impl LangToken {
             LangToken::Word | LangToken::BlockClose | LangToken::ObjectClose
         ) || self.is_number()
     }
-}
-
-#[derive(Debug, Clone)]
-pub struct ScriptToken<'a> {
-    pub token: LangToken,
-    pub loc: LangScriptSlice<'a>,
 }

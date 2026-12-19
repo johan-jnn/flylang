@@ -1,4 +1,4 @@
-use crate::ast::utils::localizable::ModuleLocation;
+use crate::ast::modules::localizable::ModuleLocation;
 
 pub struct Number {
     pub loc: ModuleLocation,
