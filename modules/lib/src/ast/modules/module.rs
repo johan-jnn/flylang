@@ -14,6 +14,7 @@ use crate::{
     utils::script::script::LangScript,
 };
 
+#[derive(Debug, Clone)]
 pub struct Module {
     pub content: String,
     pub exports: Vec<Exported>,
@@ -22,6 +23,7 @@ pub struct Module {
     pub main: Option<Function>,
 }
 
+#[derive(Debug, Clone)]
 pub struct LangModule<'this: 'others, 'others> {
     pub script: &'this dyn LangScript,
     pub defines: Vec<Definable>,
@@ -35,11 +37,17 @@ impl LangModule<'_, '_> {
     }
 
     pub fn place(&mut self, node: EntrypointNode) {
-        let definable: Option<Definable> = None;
+        let mut definable: Option<Definable> = None;
         if let ResultOf(expr) = node
             && let Expression::Definition(def) = expr.as_ref()
         {
-            let definable = def.as_ref().clone();
+            definable = Some(def.as_ref().clone());
+        }
+
+        // TODO -> Create an Export object if the definable is exported.
+
+        if let Some(definition) = definable {
+            self.defines.push(definition);
         }
     }
 }

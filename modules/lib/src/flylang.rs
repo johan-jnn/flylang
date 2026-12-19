@@ -5,6 +5,4 @@ pub struct Flylang {
     pub behavior: LangConfiguration,
 }
 
-impl Flylang {
-    
-}
+impl Flylang {}

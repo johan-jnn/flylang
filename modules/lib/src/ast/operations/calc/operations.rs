@@ -1,3 +1,6 @@
+use crate::ast::interfaces::node::LangAstNode;
+
+#[derive(Debug, Clone)]
 pub enum CalcOperations {
     Sum,
     Sub,
@@ -14,3 +17,5 @@ pub enum CalcOperations {
     BinShiftLeft,
     BinShiftRight,
 }
+
+impl LangAstNode for CalcOperations {}

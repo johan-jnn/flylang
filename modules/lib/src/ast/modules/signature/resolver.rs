@@ -7,6 +7,7 @@ use crate::{
     utils::script::{script::LangScript, vendors::LangScriptVendor},
 };
 
+#[derive(Debug, Clone)]
 pub struct SignatureResolver<'script> {
     signature: String,
     config: LangConfiguration,

@@ -1,3 +1,4 @@
+use crate::ast::interfaces::node::LangAstNode;
 use crate::{
     ast::{
         expressions::Expression,
@@ -9,7 +10,7 @@ use crate::{
 pub mod conditionnal;
 pub mod loops;
 
-// #[derive(Debug, Clone)]
+#[derive(Debug, Clone)]
 pub enum Statement {
     ResultOf(Box<Expression>),
 
@@ -26,3 +27,5 @@ impl LangParsable for Statement {
         unimplemented!()
     }
 }
+
+impl LangAstNode for Statement {}

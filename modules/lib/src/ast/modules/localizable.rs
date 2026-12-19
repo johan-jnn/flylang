@@ -10,6 +10,7 @@ pub trait BelongsToModule {
     }
 }
 
+#[derive(Debug, Clone)]
 pub struct ModuleLocation {
     module: Box<Module>,
     range: Range<usize>,
@@ -24,6 +25,7 @@ impl BelongsToModule for ModuleLocation {
     }
 }
 
+#[derive(Debug, Clone)]
 pub struct ModuleLocalized<V> {
     val: V,
     loc: ModuleLocation,

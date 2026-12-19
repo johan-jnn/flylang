@@ -3,6 +3,7 @@ use crate::{
     utils::script::slice::LangScriptSlice,
 };
 
+#[derive(Debug, Clone)]
 pub struct LangModuleLinker<'module, 'needs, Node: LangAstNode> {
     pub module: &'module LangModule<'module, 'needs>,
     pub slice: LangScriptSlice<'module>,

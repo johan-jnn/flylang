@@ -1,3 +1,6 @@
+use crate::ast::interfaces::node::LangAstNode;
+
+#[derive(Debug, Clone)]
 pub enum TestOperations {
     And,
     Or,
@@ -10,3 +13,5 @@ pub enum TestOperations {
     Greater,
     GreaterEq,
 }
+
+impl LangAstNode for TestOperations {}

@@ -5,6 +5,7 @@ use crate::ast::modules::{
     signature::ModuleSignature,
 };
 
+#[derive(Debug, Clone)]
 pub struct ModuleRepository<'repository> {
     modules: HashMap<ModuleSignature, LangModule<'repository, 'repository>>,
 }
