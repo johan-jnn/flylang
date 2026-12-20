@@ -20,13 +20,13 @@ pub enum Statement {
     Loop(Loop),
 }
 
-impl<'process> LangParsable for Statement {
+impl LangParsable for Statement {
     type PRODUCES = Self;
-    type THROWING = LangScriptError<'process>;
+    type THROWING<'script> = LangScriptError<'script>;
 
     fn parse<'script>(
         parser: &mut crate::parser::parser::LangParser<'_, 'script>,
-    ) -> crate::parser::result::LangParsingResult<Self::PRODUCES, Self::THROWING> {
+    ) -> crate::parser::result::LangParsingResult<Self::PRODUCES, Self::THROWING<'script>> {
         Err(UnexpectedToken(parser.token()).into())
     }
 }
