@@ -5,11 +5,11 @@ pub struct UnexpectedToken<'script>(pub &'script ScriptToken<'script>);
 impl<'script> Into<LangScriptError<'script>> for UnexpectedToken<'script> {
     fn into(self) -> LangScriptError<'script> {
         LangScriptError {
-            slice: &self.0.loc,
+            slice: self.0.loc.clone(),
             name: "UnexpectedToken",
             code: 1,
             description: None,
-            details: Some(format!("The token '{}' was unexpected.", self.0.token)),
+            details: Some(format!("The token '{}' was unexpected.", self.0.loc.content())),
         }
     }
 }

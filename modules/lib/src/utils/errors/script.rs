@@ -1,7 +1,7 @@
 use crate::utils::{errors::raisable::LangRaisable, script::slice::LangScriptSlice};
 
 pub struct LangScriptError<'script> {
-    pub slice: &'script LangScriptSlice<'script>,
+    pub slice: LangScriptSlice<'script>,
     pub name: &'static str,
     pub code: i32,
 
