@@ -1,6 +1,6 @@
 use std::process::exit;
 
-pub trait LangRaisable {
+pub trait LangThrowable {
     /// The name of the error
     fn name(&self) -> &str;
     /// The code used as exit code of that error (default is 1)

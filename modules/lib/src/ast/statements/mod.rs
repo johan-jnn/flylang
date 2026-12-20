@@ -1,5 +1,6 @@
 use crate::ast::errors::unexpected::UnexpectedToken;
 use crate::ast::interfaces::node::LangAstNode;
+use crate::parser::result::LangParsingResult::Error;
 use crate::utils::errors::script::LangScriptError;
 use crate::{
     ast::{
@@ -27,7 +28,7 @@ impl LangParsable for Statement {
     fn parse<'script>(
         parser: &mut crate::parser::parser::LangParser<'_, 'script>,
     ) -> crate::parser::result::LangParsingResult<Self::PRODUCES, Self::THROWING<'script>> {
-        Err(UnexpectedToken(parser.token()).into())
+        Error(UnexpectedToken(parser.token()).into())
     }
 }
 

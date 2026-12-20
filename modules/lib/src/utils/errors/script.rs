@@ -1,4 +1,4 @@
-use crate::utils::{errors::raisable::LangRaisable, script::slice::LangScriptSlice};
+use crate::utils::{errors::throwable::LangThrowable, script::slice::LangScriptSlice};
 
 pub struct LangScriptError<'script> {
     pub slice: LangScriptSlice<'script>,
@@ -9,7 +9,7 @@ pub struct LangScriptError<'script> {
     pub details: Option<String>,
 }
 
-impl LangRaisable for LangScriptError<'_> {
+impl LangThrowable for LangScriptError<'_> {
     fn name(&self) -> &str {
         self.name
     }

@@ -96,12 +96,15 @@ impl<'process, 'script> LangParser<'process, 'script> {
     #[cfg(feature = "parser")]
     pub fn parse(mut self) -> LangModule<'process, 'process> {
         while self.forward().is_some() {
-            use crate::utils::errors::raisable::LangRaisable;
+            use crate::{
+                parser::result::LangParsingResult::{Error, Node},
+                utils::errors::throwable::LangThrowable,
+            };
 
             let parsed = EntrypointNode::parse(&mut self);
             match parsed {
-                Ok(node) => self.module.place(node),
-                Err(err) => err.raise(),
+                Node(node) => self.module.place(node),
+                Error(err) => err.raise(),
             };
         }
 

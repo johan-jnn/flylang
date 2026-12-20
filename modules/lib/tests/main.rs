@@ -4,7 +4,11 @@ use lib::lexer::lexer::LangLexer;
 mod tests {
     use std::env::current_dir;
 
-    use lib::utils::script::{script::LangScript, vendors::file::FileLangScript};
+    use lib::{
+        ast::modules::repository::ModuleRepository,
+        parser::parser::LangParser,
+        utils::script::{script::LangScript, vendors::file::FileLangScript},
+    };
 
     use super::*;
 
@@ -38,5 +42,15 @@ mod tests {
                 token.loc.content()
             );
         }
+    }
+
+    #[test]
+    fn parser() {
+        let script = script();
+        let tokenized = LangLexer::new(script.as_ref()).lexify();
+        let repository = ModuleRepository::new();
+        let root_module = LangParser::new(tokenized, &repository).parse();
+
+        dbg!(root_module);
     }
 }
