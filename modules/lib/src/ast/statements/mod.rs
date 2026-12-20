@@ -1,4 +1,6 @@
+use crate::ast::errors::unexpected::UnexpectedToken;
 use crate::ast::interfaces::node::LangAstNode;
+use crate::utils::errors::script::LangScriptError;
 use crate::{
     ast::{
         expressions::Expression,
@@ -18,13 +20,14 @@ pub enum Statement {
     Loop(Loop),
 }
 
-impl LangParsable for Statement {
+impl<'process> LangParsable for Statement {
     type PRODUCES = Self;
+    type THROWING = LangScriptError<'process>;
 
     fn parse<'script>(
-        parser: &crate::parser::parser::LangParser<'_, 'script>,
-    ) -> crate::utils::errors::result::LangResult<'script, Self::PRODUCES> {
-        unimplemented!()
+        parser: &mut crate::parser::parser::LangParser<'_, 'script>,
+    ) -> crate::parser::result::LangParsingResult<Self::PRODUCES, Self::THROWING> {
+        Err(UnexpectedToken(parser.token()).into())
     }
 }
 

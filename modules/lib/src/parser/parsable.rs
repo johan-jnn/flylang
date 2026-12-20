@@ -1,7 +1,10 @@
-use crate::{parser::parser::LangParser, utils::errors::result::LangResult};
+use crate::parser::{parser::LangParser, result::LangParsingResult};
 
 pub trait LangParsable: Sized {
     type PRODUCES;
+    type THROWING;
 
-    fn parse<'script>(parser: &LangParser<'_, 'script>) -> LangResult<'script, Self::PRODUCES>;
+    fn parse<'script>(
+        parser: &mut LangParser<'_, 'script>,
+    ) -> LangParsingResult<Self::PRODUCES, Self::THROWING>;
 }

@@ -5,6 +5,7 @@ pub mod modules;
 
 #[cfg(feature = "ast")]
 pub mod definables;
+pub mod errors;
 #[cfg(feature = "ast")]
 pub mod expressions;
 #[cfg(feature = "ast")]
@@ -16,5 +17,5 @@ pub mod operations;
 #[cfg(feature = "ast")]
 pub mod statements;
 
-#[cfg(feature = "parser")]
+#[cfg(feature = "ast")]
 pub type EntrypointNode = Statement;

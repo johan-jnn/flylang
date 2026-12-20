@@ -1,3 +1,5 @@
+use core::cmp::min;
+
 use crate::{
     ast::{
         EntrypointNode,
@@ -5,22 +7,26 @@ use crate::{
     },
     lexer::tokens::wrappers::{ScriptToken, TokenizedScript},
     parser::parsable::LangParsable,
+    utils::scoping::scoper::Scoper,
 };
 
 pub struct LangParser<'process, 'script> {
-    processing: usize,
+    pointer: usize,
+    scoper: Scoper,
     module: LangModule<'script, 'process>,
     modules: &'process ModuleRepository<'process>,
     source: TokenizedScript<'script>,
 }
 
 impl<'process, 'script> LangParser<'process, 'script> {
+    #[cfg(feature = "parser")]
     pub fn new(
         source: TokenizedScript<'script>,
         repository: &'process ModuleRepository<'process>,
     ) -> Self {
         Self {
-            processing: 0,
+            pointer: 0,
+            scoper: Scoper::new(),
             module: LangModule {
                 script: source.script,
                 defines: vec![],
@@ -40,19 +46,63 @@ impl<'process, 'script> LangParser<'process, 'script> {
         self.modules
     }
 
-    pub fn current(&self) -> &ScriptToken<'script> {
-        &self.source.tokens[self.processing]
+    pub fn token(&self) -> &ScriptToken<'script> {
+        &self.source.tokens[self.pointer]
     }
 
+    pub fn scoper(&self) -> &Scoper {
+        &self.scoper
+    }
+
+    pub fn scoper_mut(&mut self) -> &mut Scoper {
+        &mut self.scoper
+    }
+
+    pub fn look_ahead(&self) -> Option<&ScriptToken<'script>> {
+        self.source.tokens.get(self.pointer + 1)
+    }
+
+    pub fn look_ahead_by(&self, amount: usize) -> &[ScriptToken<'script>] {
+        let borned = min(amount, self.source.tokens.len() - self.pointer);
+        &self.source.tokens[(self.pointer + 1)..(self.pointer + 1 + borned)]
+    }
+
+    pub fn forward(&mut self) -> Option<&ScriptToken<'script>> {
+        self.forward_by(1)
+    }
+
+    pub fn forward_by(&mut self, amount: usize) -> Option<&ScriptToken<'script>> {
+        if self.pointer + amount < self.source.tokens.len() {
+            self.pointer += amount;
+            Some(self.token())
+        } else {
+            None
+        }
+    }
+
+    pub fn backward(&mut self) -> Option<&ScriptToken<'script>> {
+        self.backward_by(1)
+    }
+
+    pub fn backward_by(&mut self, amount: usize) -> Option<&ScriptToken<'script>> {
+        if self.pointer >= amount {
+            self.pointer -= amount;
+            Some(self.token())
+        } else {
+            None
+        }
+    }
+
+    #[cfg(feature = "parser")]
     pub fn parse(mut self) -> LangModule<'process, 'process> {
-        while self.processing < self.source.tokens.len() {
-            let parsed = EntrypointNode::parse(&self);
+        while self.forward().is_some() {
+            use crate::utils::errors::raisable::LangRaisable;
+
+            let parsed = EntrypointNode::parse(&mut self);
             match parsed {
                 Ok(node) => self.module.place(node),
                 Err(err) => err.raise(),
             };
-
-            self.processing += 1;
         }
 
         self.module
