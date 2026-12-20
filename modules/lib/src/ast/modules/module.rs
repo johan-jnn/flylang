@@ -10,7 +10,7 @@ use crate::{
 };
 
 #[derive(Debug, Clone)]
-pub struct LangModule<'this: 'others, 'others> {
+pub struct LangModule<'this, 'others: 'this> {
     pub script: &'this dyn LangScript,
     pub defines: Vec<Definable>,
     pub imports: Vec<Import<'others, 'others>>,

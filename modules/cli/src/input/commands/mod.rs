@@ -17,7 +17,7 @@ pub enum LangCliCommands {
         /// Depending on the selected parser, you may have to pass additionnal arguments.
         /// See `flylang parser list` to view the available parsers
         #[arg(short, long, default_value = "flylang-interpreter")]
-        parser: Option<String>,
+        compiler: Option<String>,
     },
 
     /// Package manager system

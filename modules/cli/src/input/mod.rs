@@ -2,7 +2,7 @@ use clap::Parser;
 
 use crate::input::commands::LangCliCommands;
 
-mod commands;
+pub mod commands;
 
 /// Flylang parser.
 /// Use this CLI to execute or compile flylang code.

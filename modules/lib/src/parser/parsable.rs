@@ -10,6 +10,6 @@ pub trait LangParsable: Sized {
     type THROWING<'script>: LangThrowable;
 
     fn parse<'script>(
-        parser: &mut LangParser<'_, 'script>,
+        parser: &mut LangParser<'_, '_, 'script>,
     ) -> LangParsingResult<Self::PRODUCES, Self::THROWING<'script>>;
 }

@@ -24,11 +24,8 @@ impl LangScript for FileLangScript {
 }
 
 impl FileLangScript {
-    pub fn new(path: String) -> Self {
-        Self {
-            src: None,
-            path: PathBuf::from(path),
-        }
+    pub fn new(path: PathBuf) -> Self {
+        Self { src: None, path }
     }
 
     pub fn read(&mut self) {

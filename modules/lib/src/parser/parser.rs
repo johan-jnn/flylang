@@ -10,19 +10,19 @@ use crate::{
     utils::scoping::scoper::Scoper,
 };
 
-pub struct LangParser<'process, 'script> {
+pub struct LangParser<'parser, 'repository: 'script, 'script> {
     pointer: usize,
     scoper: Scoper,
-    module: LangModule<'script, 'process>,
-    modules: &'process ModuleRepository<'process>,
+    module: LangModule<'script, 'repository>,
+    modules: &'parser mut ModuleRepository<'repository>,
     source: TokenizedScript<'script>,
 }
 
-impl<'process, 'script> LangParser<'process, 'script> {
+impl<'parser, 'repository, 'script> LangParser<'parser, 'repository, 'script> {
     #[cfg(feature = "parser")]
     pub fn new(
         source: TokenizedScript<'script>,
-        repository: &'process ModuleRepository<'process>,
+        repository: &'parser mut ModuleRepository<'repository>,
     ) -> Self {
         Self {
             pointer: 0,
@@ -33,16 +33,16 @@ impl<'process, 'script> LangParser<'process, 'script> {
                 exports: vec![],
                 imports: vec![],
             },
-            modules: &repository,
+            modules: repository,
             source,
         }
     }
 
-    pub fn module(&self) -> &LangModule<'script, 'process> {
+    pub fn module(&self) -> &LangModule<'script, 'repository> {
         &self.module
     }
 
-    pub fn modules(&self) -> &ModuleRepository<'process> {
+    pub fn modules(&self) -> &ModuleRepository<'repository> {
         self.modules
     }
 
@@ -93,19 +93,27 @@ impl<'process, 'script> LangParser<'process, 'script> {
         }
     }
 
+    /// Parse the given tokens into a module.
+    /// Note that sub-modules will automaticly fill the given repository.
     #[cfg(feature = "parser")]
-    pub fn parse(mut self) -> LangModule<'process, 'process> {
-        while self.forward().is_some() {
-            use crate::{
-                parser::result::LangParsingResult::{Error, Node},
-                utils::errors::throwable::LangThrowable,
-            };
+    pub fn parse(mut self) -> LangModule<'script, 'repository> {
+        if self.source.tokens.len() > 0 {
+            loop {
+                use crate::{
+                    parser::result::LangParsingResult::{Error, Node},
+                    utils::errors::throwable::LangThrowable,
+                };
 
-            let parsed = EntrypointNode::parse(&mut self);
-            match parsed {
-                Node(node) => self.module.place(node),
-                Error(err) => err.raise(),
-            };
+                let parsed = EntrypointNode::parse(&mut self);
+                match parsed {
+                    Node(node) => self.module.place(node),
+                    Error(err) => err.raise(),
+                };
+
+                if self.forward().is_none() {
+                    break;
+                }
+            }
         }
 
         self.module

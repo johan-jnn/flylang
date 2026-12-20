@@ -26,7 +26,7 @@ impl LangParsable for Statement {
     type THROWING<'script> = LangScriptError<'script>;
 
     fn parse<'script>(
-        parser: &mut crate::parser::parser::LangParser<'_, 'script>,
+        parser: &mut crate::parser::parser::LangParser<'_, '_, 'script>,
     ) -> crate::parser::result::LangParsingResult<Self::PRODUCES, Self::THROWING<'script>> {
         Error(UnexpectedToken(parser.token()).into())
     }

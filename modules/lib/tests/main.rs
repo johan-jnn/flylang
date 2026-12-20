@@ -2,7 +2,7 @@ use lib::lexer::lexer::LangLexer;
 
 #[cfg(test)]
 mod tests {
-    use std::env::current_dir;
+    use std::{env::current_dir, path::PathBuf};
 
     use lib::{
         ast::modules::repository::ModuleRepository,
@@ -13,12 +13,13 @@ mod tests {
     use super::*;
 
     fn script() -> Box<dyn LangScript> {
-        // MemoryLangScript::from(SCRIPT)
-        let mut script = FileLangScript::new(format!(
+        let path = format!(
             "{}/{}",
             current_dir().expect("No pwd available").to_string_lossy(),
             "./tests/nesting.fly"
-        ));
+        );
+
+        let mut script = FileLangScript::new(PathBuf::from(path));
         script.read();
 
         Box::new(script)
@@ -48,8 +49,8 @@ mod tests {
     fn parser() {
         let script = script();
         let tokenized = LangLexer::new(script.as_ref()).lexify();
-        let repository = ModuleRepository::new();
-        let root_module = LangParser::new(tokenized, &repository).parse();
+        let mut repository = ModuleRepository::new();
+        let root_module = LangParser::new(tokenized, &mut repository).parse();
 
         dbg!(root_module);
     }

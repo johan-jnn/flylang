@@ -83,8 +83,7 @@ impl<'script> SignatureResolver<'script> {
                 panic!("No 'main.fly' file found in {}", root.to_string_lossy());
             }
 
-            let file =
-                FileLangScript::new(main.to_str().expect("Unable to build a valid ").to_string());
+            let file = FileLangScript::new(main);
             ModuleSignature::from(&file.vendor())
         } else {
             let builtin = BuiltinLangScript::new(self.signature.clone());

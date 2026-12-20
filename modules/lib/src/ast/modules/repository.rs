@@ -18,8 +18,15 @@ impl<'repository> ModuleRepository<'repository> {
         self.modules.get(&signature)
     }
 
-    pub fn save(&mut self, module: LangModule<'repository, 'repository>) {
-        self.modules.insert(module.signature(), module);
+    pub fn save<'script: 'repository>(
+        &mut self,
+        module: LangModule<'script, 'repository>,
+    ) -> &LangModule<'repository, 'repository> {
+        let signature = module.signature();
+        self.modules.insert(signature.clone(), module);
+
+        self.get(signature)
+            .expect("The module has not been saved for some reason.")
     }
 
     pub fn amount(&self) -> usize {
